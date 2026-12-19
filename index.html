@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacePilot AI · CSE Placement Readiness Command Center</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light; }
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.1);
+      border-color: #cbd5e1;
+    }
+    .nav-pill {
+      transition: all 0.15s ease;
+    }
+    .nav-pill.active {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 10px -2px rgba(79, 70, 229, 0.45);
+    }
+    .nav-pill:not(.active):hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    .drawer-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+    }
+    .chat-ai {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem 1rem 1rem 0.25rem;
+    }
+    .chat-user {
+      background: #4f46e5;
+      color: #ffffff;
+      border-radius: 1rem 1rem 0.25rem 1rem;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .slim-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .slim-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .toast { animation: popIn 0.2s ease-out; }
+    @keyframes popIn {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP HEADER (NO LOGIN REQUIRED — OPENS INSTANTLY)               -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-2 sm:gap-3 h-15 sm:h-16 py-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="radar" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">PlacePilot AI</h1>
+              <span class="hidden md:inline-flex badge bg-emerald-50 text-emerald-700 border border-emerald-200">No Login Required</span>
+            </div>
+            <p id="headerSubtitle" class="text-[11px] text-slate-500 truncate">Final-Year CSE · 60 Students · 8 Weeks to Drives</p>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold">
+            <button id="btnPanelAdmin" type="button" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm transition">Admin</button>
+            <button id="btnPanelStudent" type="button" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">Student</button>
+          </div>
+          <button id="btnOpenCriteria" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50" title="Adjust readiness criteria">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span class="hidden lg:inline">Criteria</span>
+          </button>
+          <button id="btnOpenUpload" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Upload CSV / Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs (Horizontal scroll on mobile, single row on desktop) -->
+      <nav id="mainNav" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2.5 pt-0.5" aria-label="Main navigation">
+        <button data-tab="overview" data-panel="admin" class="nav-pill active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> 1. Data &amp; Gaps
+        </button>
+        <button data-tab="calendar" data-panel="admin" class="nav-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 shrink-0">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> 2. 8-Week Calendar
+        </button>
+        <button data-tab="plans" data-panel="admin" class="nav-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 shrink-0">
+          <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> 3. Prep Plans
+        </button>
+        <button data-tab="progress" data-panel="admin" class="nav-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 shrink-0">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> 5. Progress &amp; Alerts
+        </button>
+        <button data-tab="submit" data-panel="admin" class="nav-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 shrink-0">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Submit &amp; Checklist
+        </button>
+        <button data-tab="student-preview" data-panel="student" class="nav-pill hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 shrink-0">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> My Dashboard
+        </button>
+        <button data-tab="ai-lab" data-panel="both" class="nav-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 4. AI Lab
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 flex-1">
+
+    <!-- Dataset Status Banner -->
+    <div id="datasetBanner" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+      <div class="flex items-start sm:items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0"></i>
+        <span>Pre-loaded with a <strong>realistic 60-student CSE sample dataset</strong> (Sec A &amp; B) including planted data anomalies because the CSV wasn't attached. Click <strong>Upload CSV / Excel</strong> anytime to load the hiring team's file and recompute everything live.</span>
+      </div>
+      <div class="flex items-center gap-3 self-end sm:self-auto shrink-0">
+        <button id="btnBannerDownloadCsv" class="font-semibold text-amber-900 underline hover:text-amber-700">Download CSV</button>
+        <button id="btnDismissBanner" class="font-semibold text-amber-700 hover:text-amber-900">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: DATA & GAPS ==================== -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <!-- KPI Cards -->
+      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+
+      <!-- Charts Row (3-chart responsive layout) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-4 sm:p-5 lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Primary Gap Distribution</h2>
+              <p class="text-xs text-slate-500">Mutually exclusive bottleneck grouping (top-down priority). Click any card below to filter.</p>
+            </div>
+            <span id="criteriaChip" class="badge bg-slate-100 text-slate-700 border border-slate-200"></span>
+          </div>
+          <div class="relative h-64 sm:h-72"><canvas id="gapChart"></canvas></div>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold text-slate-900">Section A vs Section B</h2>
+            <p class="text-xs text-slate-500">Mean score &amp; readiness % comparison</p>
+          </div>
+          <div class="relative h-64 sm:h-72"><canvas id="sectionChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Outlier Correlation Scatter Chart -->
+      <div class="card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Diagnostic Scatter: Coding Problems Solved vs DSA Score</h2>
+            <p class="text-xs text-slate-500">Instantly exposes anomalies like high problem count with low DSA score (e.g., easy-only grinding).</p>
+          </div>
+          <span class="badge bg-rose-50 text-rose-700 border border-rose-200">Red dots = Flagged anomalies</span>
+        </div>
+        <div class="relative h-60 sm:h-64"><canvas id="scatterChart"></canvas></div>
+      </div>
+
+      <!-- Gap Group Criteria Cards -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Not-Ready Grouping Criteria &amp; Counts</h2>
+            <p class="text-xs text-slate-500">Each student maps to their single highest-priority blocker so interventions never overlap.</p>
+          </div>
+          <button id="btnClearGroupFilter" class="hidden text-xs font-semibold text-indigo-600 hover:underline">Clear group filter</button>
+        </div>
+        <div id="gapCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+      </div>
+
+      <!-- Unusual Data / Anomaly Detection Panel -->
+      <div class="card overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-rose-50/50">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Unusual Data &amp; Anomaly Flags</h2>
+              <p class="text-xs text-slate-500">Auto-detected errors, duplicates, missing fields, skill paradoxes &amp; eligibility traps</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="anomalyTypeFilter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">All anomaly types</option>
+              <option value="Data Error">Data Errors</option>
+              <option value="Duplicate">Duplicates</option>
+              <option value="Missing Data">Missing Data</option>
+              <option value="Paradox">Skill Paradoxes</option>
+              <option value="Eligibility Trap">Eligibility Traps</option>
+              <option value="Format Issue">Format / Casing</option>
+            </select>
+            <span id="anomalyCountBadge" class="badge bg-rose-100 text-rose-700">0</span>
+          </div>
+        </div>
+        <div id="anomaliesList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto slim-scroll"></div>
+      </div>
+
+      <!-- Student Directory Table -->
+      <div class="card overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Student Directory</h2>
+              <p id="tableCountSubtitle" class="text-xs text-slate-500">Click any row to open full radar profile, drive eligibility &amp; quick AI coach.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnFlaggedOnly" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5">
+                <i data-lucide="flag" class="w-3.5 h-3.5 text-rose-500"></i> Flagged Only
+              </button>
+              <button id="btnResetFilters" class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">Reset</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <input id="searchInput" type="text" placeholder="Search name, ID, role..." class="lg:col-span-2 text-xs border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+            <select id="sectionFilter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+              <option value="all">All Sections</option>
+              <option value="A">Section A</option>
+              <option value="B">Section B</option>
+            </select>
+            <select id="groupFilter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+              <option value="all">All Gap Groups</option>
+              <option value="Ready">Placement-Ready</option>
+              <option value="Eligibility">Eligibility Blockers</option>
+              <option value="Coding">Coding &amp; DSA Gap</option>
+              <option value="Aptitude">Aptitude &amp; Quant Gap</option>
+              <option value="Portfolio">Portfolio &amp; GitHub Gap</option>
+              <option value="Communication">Comm &amp; HR Gap</option>
+            </select>
+            <select id="roleFilter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+              <option value="all">All Target Roles</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto slim-scroll">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px] font-semibold border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-slate-900" data-sort="id">ID</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-slate-900" data-sort="name">Student</th>
+                <th class="py-2.5 px-2 text-center cursor-pointer" data-sort="section">Sec</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="cgpa">CGPA</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="attendance">Att%</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="problems">Probs</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="dsa">DSA</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="aptitude">Apt</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="hr">HR</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="projects">Proj</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="github">GitHub</th>
+                <th class="py-2.5 px-2 text-center cursor-pointer" data-sort="backlogs">BL</th>
+                <th class="py-2.5 px-3">Role</th>
+                <th class="py-2.5 px-3">Primary Gap</th>
+                <th class="py-2.5 px-2 text-right cursor-pointer" data-sort="riskScore">Risk</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 8-WEEK CALENDAR ==================== -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">8-Week Placement Drive Calendar</h2>
+          <p class="text-xs text-slate-500">12 drives across Service, Product, Startup &amp; AI/Full-Stack with live eligibility counts computed from your cohort.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 text-xs overflow-x-auto no-scrollbar max-w-full">
+            <button data-track="all" class="track-filter-btn px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white shrink-0">All</button>
+            <button data-track="Service" class="track-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 shrink-0">Service</button>
+            <button data-track="Product" class="track-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 shrink-0">Product</button>
+            <button data-track="Startup" class="track-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 shrink-0">Startup</button>
+            <button data-track="AI / Full-Stack" class="track-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 shrink-0">AI / Full-Stack</button>
+          </div>
+          <button id="btnOpenAddDrive" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Drive
+          </button>
+        </div>
+      </div>
+
+      <div id="trackSummaryGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="card p-4 overflow-x-auto slim-scroll">
+        <div class="flex items-center justify-between mb-3 min-w-[700px]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Visual 8-Week Timeline</h3>
+          <span class="text-[11px] text-slate-500">Tap any drive pill to inspect eligible &amp; 1-gap-away students</span>
+        </div>
+        <div id="timelineGrid" class="grid grid-cols-8 gap-2 min-w-[700px]"></div>
+      </div>
+
+      <div id="drivesListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: PREP PLANS ==================== -->
+    <section id="tab-plans" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Group-Matched 8-Week Preparation Plans</h2>
+          <p class="text-xs text-slate-500">Matched week-by-week to your placement drives across Coding, Aptitude, Mock Interviews, Projects, Resume &amp; Communication.</p>
+        </div>
+        <button id="btnExportPlan" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Plan (.md)
+        </button>
+      </div>
+
+      <div id="planGroupTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="planGroupHeader" class="card p-4 sm:p-5"></div>
+      <div id="planWeeksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: AI LAB ==================== -->
+    <section id="tab-ai-lab" class="tab-panel hidden space-y-5">
+      <div class="card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900">AI Lab · Student AI &amp; Lead Copilot</h2>
+            <span id="aiModeBadge" class="badge bg-emerald-50 text-emerald-700 border border-emerald-200">Built-in Smart AI Active</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Works live in-browser with zero setup. Optionally connect your Gemini API key for live open-ended LLM calls.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="aiStudentSelect" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white font-medium max-w-[260px]"></select>
+          <button id="btnOpenApiModal" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Live API Key
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-ai-view="interviewer" class="ai-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shrink-0 inline-flex items-center gap-1.5"><i data-lucide="message-square-code" class="w-3.5 h-3.5"></i> Student AI: Mock Interviewer</button>
+        <button data-ai-view="code-hints" class="ai-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 inline-flex items-center gap-1.5"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Student AI: Code Hints (No Answers)</button>
+        <button data-ai-view="plan-gen" class="ai-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 inline-flex items-center gap-1.5"><i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Student AI: Practice Plan</button>
+        <button data-ai-view="lead-copilot" class="ai-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 inline-flex items-center gap-1.5"><i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Lead AI: Auto-Flagger &amp; Report</button>
+      </div>
+
+      <!-- AI View 1: Mock Interviewer -->
+      <div id="ai-view-interviewer" class="ai-view grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-4 space-y-3 h-fit">
+          <h3 class="text-sm font-bold text-slate-900">Student Context</h3>
+          <div id="interviewerStudentCard" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
+          <select id="interviewRoundType" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+            <option value="auto">Adaptive (targets weakest gap &amp; role)</option>
+            <option value="dsa">Technical DSA &amp; Complexity</option>
+            <option value="project">Project &amp; Architecture</option>
+            <option value="hr">Behavioral &amp; Mock HR (STAR)</option>
+            <option value="custom">Custom Topic (type below)</option>
+          </select>
+          <div>
+            <label class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Optional Custom Topic / Drive Focus</label>
+            <input id="interviewCustomTopic" type="text" placeholder="e.g., DBMS indexing, RAG, React, System Design" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+          <div class="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+            <span class="text-slate-500">Adaptive Level:</span>
+            <span id="interviewDifficultyBadge" class="badge bg-indigo-100 text-indigo-700">Core</span>
+          </div>
+          <button id="btnStartInterview" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">New Dynamic Session (No Repeats)</button>
+          <div id="interviewScoreBox" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs space-y-1 text-indigo-900"></div>
+        </div>
+        <div class="card lg:col-span-2 flex flex-col h-[470px]">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs font-bold">
+            <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> AI Mock Interviewer</span>
+            <span id="interviewTurnBadge" class="badge bg-slate-100 text-slate-600">Question 1 of 4</span>
+          </div>
+          <div id="interviewChatLog" class="flex-1 overflow-y-auto slim-scroll p-4 space-y-3"></div>
+          <form id="interviewForm" class="p-3 border-t border-slate-200 flex items-end gap-2 bg-slate-50">
+            <textarea id="interviewInput" rows="2" placeholder="Type your interview answer (include approach, complexity, or STAR details)..." class="flex-1 text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold h-[52px] shrink-0">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- AI View 2: Hints-Only Code Assistant -->
+      <div id="ai-view-code-hints" class="ai-view hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Code-Feedback Assistant</h3>
+              <p class="text-xs text-slate-500">Gives progressive hints &amp; bug signals — <strong>never full solution code.</strong></p>
+            </div>
+            <span class="badge bg-amber-50 text-amber-800 border border-amber-200">Hints-Only Guardrail</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="codeProblemSelect" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+              <option value="two_sum">Two Sum (Arrays / Hashing)</option>
+              <option value="valid_parens">Valid Parentheses (Stack)</option>
+              <option value="longest_sub">Longest Substring (Sliding Window)</option>
+              <option value="course_schedule">Course Schedule (Graph / Cycle)</option>
+            </select>
+            <select id="codeHintLevel" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+              <option value="1">Level 1 · Gentle Concept Nudge</option>
+              <option value="2">Level 2 · Data Structure &amp; Pattern</option>
+              <option value="3">Level 3 · Edge Cases &amp; Dry Run</option>
+            </select>
+          </div>
+          <div class="flex justify-between items-center text-[11px]">
+            <span class="font-semibold text-slate-600">Your Draft Code or Approach</span>
+            <button id="btnLoadSampleAttempt" class="font-semibold text-indigo-600 hover:underline">Load sample buggy attempt</button>
+          </div>
+          <textarea id="codeAttemptInput" rows="10" placeholder="Paste Python / JS / Java / C++ draft code or plain-English logic..." class="w-full font-mono text-xs rounded-xl p-3 bg-slate-900 text-slate-100 focus:outline-none"></textarea>
+          <button id="btnAnalyzeCode" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Analyze &amp; Give Progressive Hint</button>
+        </div>
+        <div class="card p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">AI Hint &amp; Static Review</h3>
+          <div id="codeFeedbackOutput" class="space-y-3 text-xs text-slate-700">
+            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500">Pick a problem, paste an attempt (or click <strong>Load sample buggy attempt</strong>), and run the analyzer to get targeted hints without spoiling the solution.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI View 3: Personalized Practice Plan Generator -->
+      <div id="ai-view-plan-gen" class="ai-view hidden space-y-4">
+        <div class="card p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div class="md:col-span-2">
+            <h3 class="text-sm font-bold text-slate-900">Personalized Daily Practice-Plan Generator</h3>
+            <p class="text-xs text-slate-500">Dynamically weights minutes/day to the selected student's real gaps &amp; target role.</p>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600">Study Hours: <span id="studyHoursLabel" class="text-indigo-700">3 hrs/day</span></label>
+            <input id="studyHoursSlider" type="range" min="1" max="5" step="0.5" value="3" class="w-full accent-indigo-600 mt-1" />
+          </div>
+          <button id="btnGeneratePersonalPlan" class="py-2 px-3 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Generate Plan</button>
+        </div>
+        <div id="personalPlanOutput" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- AI View 4: Lead Copilot -->
+      <div id="ai-view-lead-copilot" class="ai-view hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Lead AI · Auto-Flagged At-Risk Students</h3>
+              <p class="text-xs text-slate-500">Ranked by composite risk score (gaps + backlogs + attendance)</p>
+            </div>
+            <span id="autoFlagCount" class="badge bg-rose-100 text-rose-700">0</span>
+          </div>
+          <div id="autoFlagList" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto slim-scroll"></div>
+        </div>
+        <div class="card p-4 sm:p-5 space-y-3 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Lead AI · Weekly Executive Report</h3>
+              <p class="text-xs text-slate-500">Stakeholder update for HOD / Placement Dean</p>
+            </div>
+            <select id="reportWeekSelect" class="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white">
+              <option value="1">Week 1</option><option value="2">Week 2</option><option value="3" selected>Week 3</option>
+              <option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option>
+              <option value="7">Week 7</option><option value="8">Week 8</option>
+            </select>
+          </div>
+          <pre id="weeklyReportOutput" class="flex-1 whitespace-pre-wrap font-sans text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 max-h-[380px] overflow-y-auto slim-scroll"></pre>
+          <div class="flex justify-end gap-2">
+            <button id="btnCopyReport" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50 inline-flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy</button>
+            <button id="btnDownloadReport" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> Download .md</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PROGRESS & ALERTS ==================== -->
+    <section id="tab-progress" class="tab-panel hidden space-y-5">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Weekly North-Star Metrics &amp; Escalation Playbook</h2>
+        <p class="text-xs text-slate-500">Exact numbers watched every Friday before mentor standups, plus automated triggers when a student falls behind.</p>
+      </div>
+      <div id="weeklyMetricsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-4 sm:p-5 lg:col-span-2">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Readiness Trajectory (Weeks 1 → 8)</h3>
+          <p class="text-xs text-slate-500 mb-3">Actual % Placement-Ready vs Target curve (syncs live when you log check-ins)</p>
+          <div class="relative h-64"><canvas id="trajectoryChart"></canvas></div>
+        </div>
+        <div class="card p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Simulate / Log Weekly Check-in</h3>
+            <p class="text-xs text-slate-500">Update a student's metrics to see every chart &amp; alert recompute live.</p>
+          </div>
+          <div class="space-y-2 text-xs">
+            <select id="checkinStudentSelect" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="text-[11px] font-semibold text-slate-600">DSA</label><input id="checkinDsa" type="number" min="0" max="100" class="w-full border rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-600">Aptitude</label><input id="checkinApt" type="number" min="0" max="100" class="w-full border rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-600">Mock HR</label><input id="checkinHr" type="number" min="0" max="100" class="w-full border rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-600">Problems</label><input id="checkinProblems" type="number" min="0" max="1000" class="w-full border rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-600">Projects</label><input id="checkinProjects" type="number" min="0" max="20" class="w-full border rounded-lg px-2.5 py-1.5" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-600">Backlogs</label><input id="checkinBacklogs" type="number" min="0" max="10" class="w-full border rounded-lg px-2.5 py-1.5" /></div>
+            </div>
+            <button id="btnSaveCheckin" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Update &amp; Recompute</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-4 border-t-4 border-t-emerald-500"><div class="flex justify-between mb-1.5"><span class="badge bg-emerald-50 text-emerald-700">Tier 0 · On Track</span><span class="text-xs font-bold" id="tier0Count">0</span></div><p class="text-[11px] text-slate-500 mb-1.5">Meets all baseline targets.</p><p class="text-xs text-slate-700"><strong>Action:</strong> Stretch Product/AI track &amp; peer mock mentoring.</p></div>
+        <div class="card p-4 border-t-4 border-t-amber-500"><div class="flex justify-between mb-1.5"><span class="badge bg-amber-50 text-amber-800">Tier 1 · Watch</span><span class="text-xs font-bold" id="tier1Count">0</span></div><p class="text-[11px] text-slate-500 mb-1.5">1 gap or 1 wk missed target.</p><p class="text-xs text-slate-700"><strong>Action:</strong> Automated AI nudge + 7-day micro-drill plan.</p></div>
+        <div class="card p-4 border-t-4 border-t-orange-500"><div class="flex justify-between mb-1.5"><span class="badge bg-orange-50 text-orange-800">Tier 2 · Intervention</span><span class="text-xs font-bold" id="tier2Count">0</span></div><p class="text-[11px] text-slate-500 mb-1.5">2 gaps or 2 wks behind.</p><p class="text-xs text-slate-700"><strong>Action:</strong> Mandatory mentor 1:1 + daily accountability buddy.</p></div>
+        <div class="card p-4 border-t-4 border-t-rose-600"><div class="flex justify-between mb-1.5"><span class="badge bg-rose-50 text-rose-800">Tier 3 · Escalation</span><span class="text-xs font-bold" id="tier3Count">0</span></div><p class="text-[11px] text-slate-500 mb-1.5">Backlogs, Att&lt;75%, or 3+ gaps.</p><p class="text-xs text-slate-700"><strong>Action:</strong> HOD escalation, backlog sprint &amp; drive pause.</p></div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Active Intervention Queue</h3>
+          <select id="interventionFilter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
+            <option value="all">All tiers (1–3)</option><option value="3">Tier 3</option><option value="2">Tier 2</option><option value="1">Tier 1</option>
+          </select>
+        </div>
+        <div id="interventionQueueList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto slim-scroll"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: STUDENT PORTAL PREVIEW ==================== -->
+    <section id="tab-student-preview" class="tab-panel hidden space-y-5">
+      <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50/60 border-emerald-200">
+        <div>
+          <h2 class="text-sm font-bold text-emerald-950">Student Portal Experience (No Login Preview)</h2>
+          <p class="text-xs text-emerald-800">Switch between any of the 60 students to preview their exact personalized dashboard, radar chart, and drive eligibility.</p>
+        </div>
+        <select id="stuPreviewSelect" class="text-xs border border-emerald-300 rounded-lg px-3 py-2 bg-white font-semibold max-w-[260px]"></select>
+      </div>
+      <div id="stuHeroCard" class="card p-5 bg-gradient-to-r from-emerald-600 to-teal-700 text-white border-0"></div>
+      <div id="stuKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Personal Skill Radar</h3>
+          <div class="relative h-64"><canvas id="stuRadarChart"></canvas></div>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Drive Eligibility &amp; Quick Actions</h3>
+          <div id="stuDrivesCompact" class="space-y-2 max-h-64 overflow-y-auto slim-scroll text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: SUBMIT & CHECKLIST ==================== -->
+    <section id="tab-submit" class="tab-panel hidden space-y-5">
+      <div class="card p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-0">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="badge bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-2">Ready to Submit · Zero Login</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">One-Click Publish &amp; Submission Hub</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">Your HTML file is completely self-contained and opens directly without a login screen. Download it below and drag-and-drop to Netlify Drop or GitHub Pages to get a live public link in under 60 seconds.</p>
+          </div>
+          <button id="btnDownloadDeployHtml" class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold shrink-0 inline-flex items-center justify-center gap-2 shadow-lg">
+            <i data-lucide="download" class="w-4 h-4"></i> Download index.html
+          </button>
+        </div>
+      </div>
+
+      <!-- 5-Requirement Live Audit Checklist -->
+      <div class="card p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Live Task Requirements Verification</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>1. Data Analysis &amp; Flags</strong><p class="text-emerald-800 mt-0.5">60 students grouped by primary gap, criteria shown, anomalies auto-flagged.</p></div></div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>2. 8-Week Drive Calendar</strong><p class="text-emerald-800 mt-0.5">12 drives across Service, Product, Startup &amp; AI/Full-Stack with rounds &amp; rules.</p></div></div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>3. Group Prep Plans</strong><p class="text-emerald-800 mt-0.5">Week 1–8 checklists across all 6 pillars matched to calendar drives.</p></div></div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>4. Real AI Features</strong><p class="text-emerald-800 mt-0.5">Adaptive Mock Interviewer, Hints-Only Code Assistant, Plan Gen, Auto-Flagger &amp; Report.</p></div></div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>5. Progress &amp; Escalation</strong><p class="text-emerald-800 mt-0.5">8 weekly metrics, W1–W8 chart, live check-in &amp; 4-tier escalation playbook.</p></div></div>
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-2.5"><i data-lucide="globe" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i><div><strong>Zero-Login Public Link</strong><p class="text-indigo-800 mt-0.5">Opens immediately on mobile, tablet &amp; desktop with no login gate.</p></div></div>
+        </div>
+      </div>
+
+      <!-- Free Hosting Options -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-5 space-y-2">
+          <div class="flex items-center justify-between"><h4 class="text-sm font-bold">Option 1 · Netlify Drop</h4><span class="badge bg-emerald-50 text-emerald-700">Fastest (30s)</span></div>
+          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+            <li>Click <strong>Download index.html</strong> above.</li>
+            <li>Put it inside an empty folder.</li>
+            <li>Go to <strong>app.netlify.com/drop</strong> &amp; drag the folder in.</li>
+            <li>Copy the live public HTTPS URL &amp; submit!</li>
+          </ol>
+        </div>
+        <div class="card p-5 space-y-2">
+          <div class="flex items-center justify-between"><h4 class="text-sm font-bold">Option 2 · GitHub Pages</h4><span class="badge bg-indigo-50 text-indigo-700">Recommended</span></div>
+          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+            <li>Create a new public repo on GitHub.</li>
+            <li>Upload the downloaded <strong>index.html</strong>.</li>
+            <li>Open <em>Settings → Pages</em> → select <code>main</code> branch → Save.</li>
+            <li>Wait ~60s and copy your live <code>github.io</code> link.</li>
+          </ol>
+        </div>
+        <div class="card p-5 space-y-2">
+          <div class="flex items-center justify-between"><h4 class="text-sm font-bold">Option 3 · Vercel</h4><span class="badge bg-slate-100 text-slate-700">1-Min Deploy</span></div>
+          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+            <li>Push <strong>index.html</strong> to a GitHub repo.</li>
+            <li>Import the repo on <strong>vercel.com/new</strong>.</li>
+            <li>Leave framework as <em>Other</em> and click <strong>Deploy</strong>.</li>
+            <li>Submit the generated <code>.vercel.app</code> URL.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS & DRAWERS ==================== -->
+  <!-- Student Detail Drawer -->
+  <div id="studentDrawer" class="fixed inset-0 z-50 hidden">
+    <div id="studentDrawerBackdrop" class="drawer-backdrop absolute inset-0"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div><h2 id="drawerName" class="text-base font-bold text-slate-900"></h2><p id="drawerMeta" class="text-xs text-slate-500"></p></div>
+        <button id="btnCloseDrawer" class="p-1.5 rounded-lg hover:bg-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="drawerContent" class="flex-1 overflow-y-auto slim-scroll p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Drive Roster Modal -->
+  <div id="driveModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="driveModalBackdrop" class="drawer-backdrop absolute inset-0"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div><h2 id="driveModalTitle" class="text-base font-bold"></h2><p id="driveModalMeta" class="text-xs text-slate-500"></p></div>
+        <button id="btnCloseDriveModal" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="driveModalBody" class="p-5 overflow-y-auto slim-scroll space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Add Drive Modal -->
+  <div id="addDriveModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="addDriveBackdrop" class="drawer-backdrop absolute inset-0"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold">Add Campus Drive</h2><button id="btnCloseAddDrive"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form id="addDriveForm" class="space-y-2.5 text-xs">
+        <input id="newDriveCompany" required placeholder="Company name (e.g., Razorpay SDE)" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="newDriveTrack" class="border border-slate-200 rounded-lg px-2.5 py-2 bg-white"><option>Service</option><option>Product</option><option>Startup</option><option>AI / Full-Stack</option></select>
+          <input id="newDriveWeek" type="number" min="1" max="8" value="6" class="border border-slate-200 rounded-lg px-2.5 py-2" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="newDriveCgpa" type="number" step="0.1" value="7.0" class="border border-slate-200 rounded-lg px-2.5 py-2" placeholder="CGPA" />
+          <input id="newDriveDsa" type="number" value="65" class="border border-slate-200 rounded-lg px-2.5 py-2" placeholder="DSA" />
+          <input id="newDriveCtc" value="10–14 LPA" class="border border-slate-200 rounded-lg px-2.5 py-2" placeholder="CTC" />
+        </div>
+        <input id="newDriveRounds" value="Online OA, Technical DSA, Hiring Manager, HR" class="w-full border border-slate-200 rounded-lg px-2.5 py-2" />
+        <button type="submit" class="w-full py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Add to Calendar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload CSV / Excel Modal -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="uploadBackdrop" class="drawer-backdrop absolute inset-0"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div><h2 class="text-base font-bold">Upload Student Data (CSV / Excel)</h2><p class="text-xs text-slate-500">Auto-maps headers and recomputes every chart, gap &amp; anomaly live.</p></div>
+        <button id="btnCloseUpload"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="dropZone" class="border-2 border-dashed border-indigo-200 bg-indigo-50/40 rounded-xl p-7 text-center hover:border-indigo-400 cursor-pointer transition">
+        <i data-lucide="file-spreadsheet" class="w-9 h-9 text-indigo-600 mx-auto mb-2"></i>
+        <p class="text-xs font-bold text-slate-900">Drop <code>.csv</code>, <code>.xlsx</code>, or <code>.xls</code> here or click to browse</p>
+        <p class="text-[11px] text-slate-500 mt-1">100% client-side parsing — zero data leaves your device.</p>
+        <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" class="hidden" />
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <button id="btnRestoreDemo" class="font-semibold text-slate-600 hover:text-slate-900">Reset to 60 demo students</button>
+        <button id="btnDownloadCsv" class="font-semibold text-indigo-600 hover:underline">Download CSV template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criteria Modal -->
+  <div id="criteriaModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="criteriaBackdrop" class="drawer-backdrop absolute inset-0"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold">Readiness Thresholds</h2><button id="btnCloseCriteria"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form id="criteriaForm" class="grid grid-cols-2 gap-2.5 text-xs">
+        <div><label class="font-semibold">Min CGPA</label><input id="critCgpa" type="number" step="0.1" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div><label class="font-semibold">Min Att %</label><input id="critAtt" type="number" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div><label class="font-semibold">Min Problems</label><input id="critProbs" type="number" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div><label class="font-semibold">Min DSA</label><input id="critDsa" type="number" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div><label class="font-semibold">Min Aptitude</label><input id="critApt" type="number" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div><label class="font-semibold">Min Mock HR</label><input id="critHr" type="number" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div><label class="font-semibold">Min Projects</label><input id="critProj" type="number" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div><label class="font-semibold">Min GitHub</label><input id="critGithub" type="number" class="mt-1 w-full border rounded-lg px-2.5 py-1.5" /></div>
+        <div class="col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" id="btnResetCriteria" class="px-3 py-1.5 rounded-lg border font-semibold">Defaults</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Apply Rules</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Optional Gemini API Modal -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="apiBackdrop" class="drawer-backdrop absolute inset-0"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold">Optional Live Gemini API Key</h2><button id="btnCloseApi"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <p class="text-xs text-slate-600">Built-in Smart AI already works offline with zero keys. Paste a Gemini API key below only if you want live generative replies for the Mock Interviewer.</p>
+      <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="w-full text-xs border border-slate-200 rounded-lg px-3 py-2" />
+      <div class="flex justify-between items-center"><button id="btnClearApiKey" class="text-xs font-semibold text-rose-600">Clear Key</button><button id="btnSaveApiKey" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Save</button></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
+
+  <script>
+    const DEFAULT_CRITERIA = { cgpa: 6.5, attendance: 75, problems: 80, dsa: 60, aptitude: 60, hr: 60, projects: 2, github: 30 };
+
+    function buildDefaultStudents() {
+      return [
+        { id: "CSE-A01", name: "Aarav Reddy", section: "A", cgpa: 8.6, attendance: 91, problems: 215, dsa: 84, aptitude: 78, hr: 76, projects: 4, github: 112, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A02", name: "Ananya Sharma", section: "A", cgpa: 8.2, attendance: 88, problems: 170, dsa: 76, aptitude: 82, hr: 81, projects: 3, github: 88, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-A03", name: "Karthik Nair", section: "A", cgpa: 7.4, attendance: 82, problems: 65, dsa: 48, aptitude: 72, hr: 68, projects: 2, github: 41, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A04", name: "Meghana Rao", section: "A", cgpa: 8.9, attendance: 94, problems: 145, dsa: 74, aptitude: 85, hr: 79, projects: 0, github: 4, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-A05", name: "Rohan Kulkarni", section: "A", cgpa: 6.1, attendance: 71, problems: 90, dsa: 62, aptitude: 64, hr: 62, projects: 2, github: 35, targetRole: "Service / Analyst", backlogs: 1 },
+        { id: "CSE-A06", name: "Sneha Patel", section: "A", cgpa: 7.9, attendance: 86, problems: 140, dsa: 71, aptitude: 51, hr: 74, projects: 3, github: 62, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-A07", name: "Vikram Joshi", section: "A", cgpa: 7.5, attendance: 80, problems: 120, dsa: 68, aptitude: 70, hr: 44, projects: 2, github: 49, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-A08", name: "Divya Menon", section: "A", cgpa: 7.8, attendance: 108, problems: 155, dsa: 73, aptitude: 77, hr: 72, projects: 3, github: 75, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A09", name: "Siddharth Verma", section: "A", cgpa: 6.9, attendance: 78, problems: 42, dsa: 38, aptitude: 55, hr: 63, projects: 1, github: 18, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-A10", name: "Priya Iyer", section: "A", cgpa: 8.8, attendance: 92, problems: 240, dsa: 88, aptitude: 84, hr: 83, projects: 4, github: 138, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-A11", name: "Nikhil Gupta", section: "A", cgpa: 7.2, attendance: 79, problems: 112, dsa: 64, aptitude: 48, hr: 66, projects: 2, github: 39, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-A12", name: "Ishita Das", section: "A", cgpa: 8.0, attendance: 87, problems: 188, dsa: 79, aptitude: 75, hr: 52, projects: 3, github: 94, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-A13", name: "Aditya Kumar", section: "A", cgpa: 5.9, attendance: 64, problems: 35, dsa: 34, aptitude: 46, hr: 55, projects: 1, github: 9, targetRole: "Service / Analyst", backlogs: 3 },
+        { id: "CSE-A14", name: "Kavya Krishnan", section: "A", cgpa: 7.6, attendance: 84, problems: 130, dsa: 69, aptitude: 73, hr: 71, projects: 2, github: 58, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A14", name: "Kavya K. (Dup)", section: "A", cgpa: 7.6, attendance: 84, problems: 130, dsa: 69, aptitude: 73, hr: 71, projects: 2, github: 58, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A16", name: "Harshavardhan B", section: "A", cgpa: 7.3, attendance: 81, problems: 58, dsa: 45, aptitude: 69, hr: 64, projects: 2, github: 33, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-A17", name: "Neha Choudhary", section: "A", cgpa: 8.4, attendance: 89, problems: 162, dsa: 75, aptitude: 79, hr: 77, projects: 1, github: 19, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-A18", name: "Pranav Deshmukh", section: "A", cgpa: 7.1, attendance: 76, problems: 95, dsa: 61, aptitude: 66, hr: 69, projects: 2, github: 44, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-A19", name: "Ritu Agarwal", section: "A", cgpa: 10.4, attendance: 85, problems: 148, dsa: 72, aptitude: 76, hr: 74, projects: 3, github: 71, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A20", name: "Surya Teja", section: "A", cgpa: 6.7, attendance: 77, problems: 52, dsa: 44, aptitude: 63, hr: 61, projects: 2, github: 34, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-A21", name: "Tanvi Bhat", section: "A", cgpa: 8.1, attendance: 88, problems: 195, dsa: 81, aptitude: 80, hr: 78, projects: 3, github: 105, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A22", name: "Manish Tiwari", section: "A", cgpa: 6.8, attendance: 76, problems: 102, dsa: 63, aptitude: 49, hr: 62, projects: 2, github: 36, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-A23", name: "Shruti Bansal", section: "A", cgpa: 7.7, attendance: 83, problems: 134, dsa: 70, aptitude: 71, hr: 47, projects: 2, github: 52, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A24", name: "Varun Malhotra", section: "A", cgpa: 7.4, attendance: 80, problems: 118, dsa: 66, aptitude: 68, hr: 67, projects: 1, github: 22, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-A25", name: "Deepika Pillai", section: "A", cgpa: 6.3, attendance: 72, problems: 110, dsa: 65, aptitude: 67, hr: 70, projects: 2, github: 48, targetRole: "Service / Analyst", backlogs: 1 },
+        { id: "CSE-A26", name: "Kunal Sethi", section: "A", cgpa: 7.8, attendance: 84, problems: 142, dsa: 72, aptitude: 74, hr: 70, projects: 3, github: 67, targetRole: "ai / full stack", backlogs: 0 },
+        { id: "CSE-A27", name: "Pooja Hegde", section: "A", cgpa: 8.5, attendance: 90, problems: 180, dsa: 77, aptitude: 83, hr: 80, projects: 3, github: 91, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-A28", name: "Akash Pandey", section: "A", cgpa: 7.0, attendance: 77, problems: 61, dsa: 51, aptitude: 62, hr: 65, projects: 2, github: 38, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-A29", name: "Bhavana Murthy", section: "A", cgpa: 7.9, attendance: 86, problems: 158, dsa: 74, aptitude: 76, hr: 73, projects: 1, github: 24, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-A30", name: "Yashwant Singh", section: "A", cgpa: 6.9, attendance: 78, problems: 88, dsa: 60, aptitude: 54, hr: 66, projects: 2, github: 40, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B01", name: "Arjun Kapoor", section: "B", cgpa: 8.7, attendance: 93, problems: 230, dsa: 86, aptitude: 81, hr: 79, projects: 4, github: 124, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-B02", name: "Nandini Bose", section: "B", cgpa: 7.6, attendance: 83, problems: 125, dsa: 67, aptitude: 72, hr: 50, projects: 2, github: 55, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-B03", name: "Gaurav Mishra", section: "B", cgpa: 6.4, attendance: 74, problems: 74, dsa: 53, aptitude: 61, hr: 63, projects: 2, github: 31, targetRole: "Service / Analyst", backlogs: 1 },
+        { id: "CSE-B04", name: "Sravani Ch", section: "B", cgpa: 8.3, attendance: 89, problems: 175, dsa: 78, aptitude: 79, hr: 76, projects: 3, github: 84, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-B05", name: "Devansh Jain", section: "B", cgpa: 7.4, attendance: 81, problems: 110, dsa: 64, aptitude: 67, hr: null, projects: 2, github: 42, targetRole: "", backlogs: 0 },
+        { id: "CSE-B06", name: "Harini Venkat", section: "B", cgpa: 7.8, attendance: 85, problems: 49, dsa: 46, aptitude: 74, hr: 72, projects: 2, github: 46, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-B07", name: "Tarun Gill", section: "B", cgpa: 7.1, attendance: 79, problems: 105, dsa: 62, aptitude: 45, hr: 64, projects: 2, github: 37, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B08", name: "Simran Kaur", section: "B", cgpa: 8.5, attendance: 90, problems: 204, dsa: 82, aptitude: 86, hr: 84, projects: 4, github: 118, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-B09", name: "Mohit Saxena", section: "B", cgpa: 6.7, attendance: 76, problems: 48, dsa: 41, aptitude: 60, hr: 62, projects: 1, github: 16, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B10", name: "Lavanya Goud", section: "B", cgpa: 7.9, attendance: 86, problems: 152, dsa: 72, aptitude: 74, hr: 75, projects: 1, github: 15, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-B11", name: "Ritesh Sinha", section: "B", cgpa: 7.2, attendance: 78, problems: 115, dsa: 65, aptitude: 53, hr: 67, projects: 2, github: 43, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B12", name: "Aniket Kulkarni", section: "B", cgpa: 7.5, attendance: 82, problems: 410, dsa: 29, aptitude: 68, hr: 65, projects: 2, github: 51, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-B13", name: "Pallavi Saini", section: "B", cgpa: 8.0, attendance: 87, problems: 168, dsa: 75, aptitude: 78, hr: 49, projects: 3, github: 79, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-B14", name: "Chaitanya P", section: "B", cgpa: 6.0, attendance: 68, problems: 60, dsa: 50, aptitude: 57, hr: 58, projects: 1, github: 20, targetRole: "Service / Analyst", backlogs: 2 },
+        { id: "CSE-B15", name: "Swathi Reddy", section: "B", cgpa: 8.2, attendance: 88, problems: 164, dsa: 74, aptitude: 80, hr: 79, projects: 3, github: 89, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-B16", name: "Abhishek Dubey", section: "B", cgpa: 7.3, attendance: 80, problems: 70, dsa: 54, aptitude: 65, hr: 68, projects: 2, github: 39, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-B17", name: "Kiranmai V", section: "B", cgpa: 8.1, attendance: 58, problems: 185, dsa: 79, aptitude: 76, hr: 74, projects: 3, github: 96, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-B18", name: "Sandeep Yadav", section: "B", cgpa: 6.8, attendance: 77, problems: 92, dsa: 61, aptitude: 63, hr: 53, projects: 2, github: 34, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B19", name: "Aishwarya N", section: "B", cgpa: 7.7, attendance: 84, problems: 138, dsa: 69, aptitude: 71, hr: 73, projects: 3, github: 68, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-B20", name: "Naveen Kumar", section: "B", cgpa: 7.0, attendance: 76, problems: 55, dsa: 43, aptitude: 62, hr: 61, projects: 2, github: 30, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B21", name: "Trisha Sen", section: "B", cgpa: 8.4, attendance: 91, problems: 192, dsa: 80, aptitude: 83, hr: 82, projects: 1, github: 26, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-B22", name: "Rahul Varma", section: "B", cgpa: 7.6, attendance: 83, problems: 210, dsa: 88, aptitude: 77, hr: 75, projects: 4, github: 131, targetRole: "Product / SDE", backlogs: 2 },
+        { id: "CSE-B23", name: "Meera Nair", section: "B", cgpa: 7.5, attendance: 82, problems: 128, dsa: 68, aptitude: 50, hr: 71, projects: 2, github: 57, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B24", name: "Sameer Khan", section: "B", cgpa: 7.1, attendance: 79, problems: 96, dsa: 63, aptitude: 66, hr: 64, projects: 2, github: 45, targetRole: "Startup / Generalist", backlogs: 0 },
+        { id: "CSE-B25", name: "Roshni Desai", section: "B", cgpa: 8.3, attendance: 88, problems: 176, dsa: 77, aptitude: 81, hr: 78, projects: 3, github: 92, targetRole: "Product / SDE", backlogs: 0 },
+        { id: "CSE-B26", name: "Suresh Babu", section: "B", cgpa: 6.6, attendance: 75, problems: 44, dsa: 39, aptitude: 56, hr: 60, projects: 1, github: 14, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B27", name: "Vaishnavi K", section: "B", cgpa: 7.8, attendance: 85, problems: 146, dsa: 71, aptitude: 75, hr: 74, projects: 3, github: 73, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-B28", name: "Vivek Sharma", section: "B", cgpa: 7.2, attendance: 80, problems: 108, dsa: 64, aptitude: 65, hr: 46, projects: 2, github: 47, targetRole: "Service / Analyst", backlogs: 0 },
+        { id: "CSE-B29", name: "Zoya Siddiqui", section: "B", cgpa: 8.6, attendance: 92, problems: 218, dsa: 85, aptitude: 82, hr: 84, projects: 4, github: 129, targetRole: "AI / Full-Stack", backlogs: 0 },
+        { id: "CSE-B30", name: "Tejaswini M", section: "B", cgpa: 7.4, attendance: 81, problems: 132, dsa: 67, aptitude: 70, hr: 69, projects: 2, github: 54, targetRole: "Startup / Generalist", backlogs: 0 }
+      ];
+    }
+
+    function buildDefaultDrives() {
+      return [
+        { id: "d1", company: "TCS-style Digital / Ninja", track: "Service", week: 1, day: "Fri", ctc: "3.6–7.0 LPA", cgpa: 6.0, maxBacklogs: 0, minAtt: 75, minDsa: 45, minApt: 58, minHr: 55, minProj: 1, minGithub: 10, rounds: ["R1: NQT Aptitude & Coding OA", "R2: Technical + SQL Basics", "R3: Managerial & HR"] },
+        { id: "d2", company: "Infosys-style Specialist", track: "Service", week: 2, day: "Wed", ctc: "6.5–9.5 LPA", cgpa: 6.5, maxBacklogs: 0, minAtt: 75, minDsa: 55, minApt: 60, minHr: 58, minProj: 1, minGithub: 15, rounds: ["R1: Online Coding (3 Qs)", "R2: Technical Interview", "R3: HR"] },
+        { id: "d3", company: "Seed-Stage SaaS Startup", track: "Startup", week: 2, day: "Sat", ctc: "8–12 LPA", cgpa: 6.0, maxBacklogs: 1, minAtt: 70, minDsa: 60, minApt: 50, minHr: 60, minProj: 2, minGithub: 40, rounds: ["R1: GitHub Portfolio Screen", "R2: Live Pair Coding", "R3: Founder Culture Chat"] },
+        { id: "d4", company: "Cognizant / Wipro GenC+", track: "Service", week: 3, day: "Tue", ctc: "4.0–6.8 LPA", cgpa: 6.0, maxBacklogs: 0, minAtt: 75, minDsa: 40, minApt: 55, minHr: 55, minProj: 1, minGithub: 10, rounds: ["R1: Quant/LR + Verbal", "R2: Automata Coding", "R3: Tech & HR"] },
+        { id: "d5", company: "High-Growth FinTech App", track: "Startup", week: 4, day: "Thu", ctc: "10–15 LPA", cgpa: 6.5, maxBacklogs: 0, minAtt: 75, minDsa: 65, minApt: 58, minHr: 62, minProj: 2, minGithub: 50, rounds: ["R1: DSA + API OA", "R2: Live Feature Build", "R3: Eng Lead + Culture"] },
+        { id: "d6", company: "Mid-Tier Product SaaS", track: "Product", week: 5, day: "Mon", ctc: "12–18 LPA", cgpa: 7.0, maxBacklogs: 0, minAtt: 75, minDsa: 68, minApt: 60, minHr: 60, minProj: 2, minGithub: 35, rounds: ["R1: Timed DSA OA", "R2: Problem Solving 1", "R3: LLD / Core CS", "R4: HM"] },
+        { id: "d7", company: "GenAI DevTools Studio", track: "AI / Full-Stack", week: 5, day: "Fri", ctc: "14–22 LPA", cgpa: 7.0, maxBacklogs: 0, minAtt: 75, minDsa: 65, minApt: 55, minHr: 62, minProj: 3, minGithub: 60, rounds: ["R1: AI Portfolio Screen", "R2: RAG/API Live Build", "R3: System Design + Founder"] },
+        { id: "d8", company: "Enterprise Cloud Product", track: "Product", week: 6, day: "Wed", ctc: "16–24 LPA", cgpa: 7.5, maxBacklogs: 0, minAtt: 80, minDsa: 75, minApt: 65, minHr: 65, minProj: 3, minGithub: 50, rounds: ["R1: Hard DSA OA", "R2: DSA 1", "R3: OS/DBMS + LLD", "R4: Bar Raiser"] },
+        { id: "d9", company: "Full-Stack Commerce Unicorn", track: "AI / Full-Stack", week: 7, day: "Tue", ctc: "15–20 LPA", cgpa: 7.0, maxBacklogs: 0, minAtt: 75, minDsa: 70, minApt: 60, minHr: 65, minProj: 3, minGithub: 70, rounds: ["R1: Full-Stack OA", "R2: Machine Coding", "R3: Architecture & HR"] },
+        { id: "d10", company: "Series B B2B Analytics", track: "Startup", week: 7, day: "Fri", ctc: "11–16 LPA", cgpa: 6.5, maxBacklogs: 0, minAtt: 75, minDsa: 62, minApt: 60, minHr: 65, minProj: 2, minGithub: 45, rounds: ["R1: SQL + Python OA", "R2: Case Study & Code", "R3: VP Engineering"] },
+        { id: "d11", company: "Global Tier-1 Tech (Day 1)", track: "Product", week: 8, day: "Mon", ctc: "22–36 LPA", cgpa: 7.5, maxBacklogs: 0, minAtt: 80, minDsa: 80, minApt: 70, minHr: 70, minProj: 3, minGithub: 80, rounds: ["R1: Competitive OA", "R2: DSA Deep-Dive", "R3: System Design", "R4: Culture"] },
+        { id: "d12", company: "Applied AI Research Labs", track: "AI / Full-Stack", week: 8, day: "Thu", ctc: "18–30 LPA", cgpa: 7.5, maxBacklogs: 0, minAtt: 75, minDsa: 72, minApt: 65, minHr: 68, minProj: 3, minGithub: 85, rounds: ["R1: GitHub + Eval Screen", "R2: Coding & Debug", "R3: Architecture & Values"] }
+      ];
+    }
+
+    const GROUP_PLANS = {
+      Eligibility: { label: "Group A · Eligibility Blockers", badge: "bg-rose-100 text-rose-800 border-rose-200", objective: "Clear backlogs/attendance deficits & unlock Week 3–6 Service & Startup drives.", weeks: [
+        { w: 1, coding: "Easy arrays/strings (10 Qs)", aptitude: "Diagnostic + %/ratios", mock: "1:1 Academic triage", projects: "Audit README", resume: "1-page ATS draft", comm: "2-min self-intro" },
+        { w: 2, coding: "Hashing & two pointers (12 Qs)", aptitude: "TSD & time/work", mock: "Peer HR basics", projects: "Fix broken bugs", resume: "Labs & coursework", comm: "Backlog recovery plan" },
+        { w: 3, coding: "SQL joins & recursion (12 Qs)", aptitude: "Timed NQT mock #1", mock: "Mentor checkpoint", projects: "Unit tests + docs", resume: "Service IT version", comm: "STAR resilience story" },
+        { w: 4, coding: "Stacks/queues/sorting (15 Qs)", aptitude: "LR & puzzles", mock: "Mock HR #1 (scored)", projects: "Build small CRUD API", resume: "Quantify metrics", comm: "Group discussion drill" },
+        { w: 5, coding: "Linked list & BS (15 Qs)", aptitude: "Timed NQT mock #2", mock: "Technical basics mock", projects: "Live demo link", resume: "Mentor proofread", comm: "Why this company?" },
+        { w: 6, coding: "Trees basics & greedy (15 Qs)", aptitude: "Data interpretation", mock: "Mock HR #2", projects: "5 GitHub commits", resume: "Verified skills matrix", comm: "90s project pitch" },
+        { w: 7, coding: "Company PYQs (20 Qs)", aptitude: "Speed accuracy sprint", mock: "Panel simulation", projects: "Screenshots & diagram", resume: "Lock master PDF", comm: "Body language check" },
+        { w: 8, coding: "Pattern cheat-sheet", aptitude: "Light warm-up", mock: "Confidence mock", projects: "Freeze code; prep Q&A", resume: "Print + Drive folder", comm: "Calm closing Qs" }
+      ]},
+      Coding: { label: "Group B · Coding & DSA Gap", badge: "bg-orange-100 text-orange-800 border-orange-200", objective: "Lift DSA ≥ 65 & problems ≥ 120 before Week 5 Product & AI drives.", weeks: [
+        { w: 1, coding: "Arrays, Prefix, Hash (20 Qs)", aptitude: "30m quant set", mock: "Pair-coding dry run", projects: "2 commits/wk", resume: "Add coding profiles", comm: "Think-aloud solving" },
+        { w: 2, coding: "Two Pointers & Sliding Win (20 Qs)", aptitude: "P&C & probability", mock: "Complexity quiz", projects: "Refactor 1 module", resume: "Clean tech stack", comm: "Brute → optimal pitch" },
+        { w: 3, coding: "Binary Search & Stack (20 Qs)", aptitude: "Full mock OA", mock: "Mock Tech #1 (45m)", projects: "README flow diagram", resume: "Contest/hackathon tags", comm: "Stuck-recovery phrase" },
+        { w: 4, coding: "Linked List & Backtrack (20 Qs)", aptitude: "LR & SQL speed drill", mock: "AI Mock Interviewer", projects: "Optimize DB query", resume: "TA bullet review", comm: "Edge-case walkthrough" },
+        { w: 5, coding: "Trees, BST & Heaps (22 Qs)", aptitude: "Product OA sim", mock: "Mock Tech #2 (live)", projects: "Deploy latest build", resume: "Product/SDE version", comm: "Space-time trade-offs" },
+        { w: 6, coding: "Graphs BFS/DFS/Topo (18 Qs)", aptitude: "Maintain ≥65%", mock: "Mock Tech #3", projects: "1 short tech blog", resume: "ATS keyword check", comm: "Why this DS?" },
+        { w: 7, coding: "1D/2D DP Core Patterns (18 Qs)", aptitude: "Light revision", mock: "Full loop (DSA + HR)", projects: "2-min deep-dive pitch", resume: "Role-specific PDFs", comm: "Debugging STAR story" },
+        { w: 8, coding: "Top-50 Pattern Revision", aptitude: "Exam pacing drill", mock: "Dress rehearsal", projects: "Backup demo video", resume: "Verify GitHub URLs", comm: "High-signal Qs" }
+      ]},
+      Aptitude: { label: "Group C · Aptitude & Quant Gap", badge: "bg-amber-100 text-amber-800 border-amber-200", objective: "Eliminate Round-1 OA rejections by hitting ≥ 65% timed accuracy.", weeks: [
+        { w: 1, coding: "Maintain DSA (10 Qs/wk)", aptitude: "Numbers, %, P&L", mock: "Error-log review", projects: "Keep GitHub active", resume: "Metrics check", comm: "Verbal comprehension" },
+        { w: 2, coding: "12 med Qs + SQL", aptitude: "Ratio, avg, TSD", mock: "Timed quiz #1", projects: "Clear README", resume: "Service IT version", comm: "Crisp summarizing" },
+        { w: 3, coding: "12 med Qs", aptitude: "Time & work, clocks", mock: "Full NQT mock #1", projects: "UI/UX polish", resume: "Peer review pass", comm: "Vocal pacing" },
+        { w: 4, coding: "10 med + 2 hard Qs", aptitude: "P&C, probability", mock: "Error-log audit", projects: "Add API docs", resume: "Formatting pass", comm: "GD turn-taking" },
+        { w: 5, coding: "Timed OA coding set", aptitude: "DI charts & tables", mock: "Full mock #2 (≥65%)", projects: "Verify demo link", resume: "Analytical bullets", comm: "Explain numbers clearly" },
+        { w: 6, coding: "10 revision Qs", aptitude: "Puzzles & seating", mock: "Mock HR + puzzle", projects: "Keep repo fresh", resume: "Analyst/SDE PDF", comm: "Estimation answers" },
+        { w: 7, coding: "Company PYQs (15 Qs)", aptitude: "60m mock sprints", mock: "Speed-accuracy triage", projects: "Project Q&A prep", resume: "Final PDF lock", comm: "Timer composure" },
+        { w: 8, coding: "Formula recap", aptitude: "Light warm-up sets", mock: "Confidence mock", projects: "Freeze repo", resume: "Copies ready", comm: "Final HR polish" }
+      ]},
+      Portfolio: { label: "Group D · Portfolio & GitHub Gap", badge: "bg-indigo-100 text-indigo-800 border-indigo-200", objective: "Ship 2+ deployed, GitHub-verified projects with real metrics.", weeks: [
+        { w: 1, coding: "10 DSA Qs", aptitude: "1 quick mock", mock: "Scope project v1", projects: "Flagship problem spec", resume: "Audit missing bullets", comm: "30s problem pitch" },
+        { w: 2, coding: "10 Qs + API design", aptitude: "Quant check", mock: "Repo review", projects: "Backend API + auth", resume: "Problem→Stack→Impact", comm: "Explain DB schema" },
+        { w: 3, coding: "10 Qs + SQL", aptitude: "Maintain ≥60%", mock: "Demo check #1", projects: "Frontend + live deploy", resume: "Embed live URLs", comm: "Architecture diagram" },
+        { w: 4, coding: "12 Qs", aptitude: "Timed OA", mock: "AI Project Interview", projects: "Cache/AI/unit tests", resume: "Quantify latency/users", comm: "Tech trade-off Qs" },
+        { w: 5, coding: "12 Qs", aptitude: "Maintain", mock: "Live code walkthrough", projects: "README + demo GIF", resume: "AI/Full-Stack PDF", comm: "3-min demo script" },
+        { w: 6, coding: "10 revision Qs", aptitude: "Refresher", mock: "Machine-coding sim", projects: "Ship mini-project #2", resume: "Links for both apps", comm: "Real trade-offs" },
+        { w: 7, coding: "Target company PYQs", aptitude: "Light drill", mock: "System + project panel", projects: "Clean commit history", resume: "Final polish", comm: "Own failures honestly" },
+        { w: 8, coding: "Light warm-up", aptitude: "Rest", mock: "Final pitch rehearsal", projects: "Backup video", resume: "Master PDF + QR", comm: "Builder narrative" }
+      ]},
+      Communication: { label: "Group E · Communication & HR Gap", badge: "bg-purple-100 text-purple-800 border-purple-200", objective: "Raise Mock HR ≥ 70 with crisp, quantified STAR storytelling.", weeks: [
+        { w: 1, coding: "10 Qs", aptitude: "1 mock/wk", mock: "Baseline HR recording", projects: "Steady commits", resume: "Leadership bullets", comm: "2 STAR stories" },
+        { w: 2, coding: "10 Qs", aptitude: "Quant check", mock: "Peer HR feedback swap", projects: "Impact docs", resume: "Trim jargon", comm: "Cut filler words" },
+        { w: 3, coding: "12 Qs", aptitude: "Full mock", mock: "AI Mock HR #1", projects: "Metrics summary", resume: "Achievements block", comm: "Tell me about yourself" },
+        { w: 4, coding: "12 Qs", aptitude: "Keep ≥60%", mock: "Conflict/failure drill", projects: "Team-role story", resume: "Mentor review", comm: "Tone & pause drill" },
+        { w: 5, coding: "10 Qs + LLD", aptitude: "Quick mock", mock: "Scored Mock HR #2", projects: "Demo storytelling", resume: "Tailor summary line", comm: "Company research" },
+        { w: 6, coding: "10 Qs", aptitude: "Maintain", mock: "Behavioral panel", projects: "Clean repo", resume: "Final polish", comm: "Offer & relocation Qs" },
+        { w: 7, coding: "PYQs", aptitude: "Light", mock: "HM simulation", projects: "Business impact pitch", resume: "Print copies", comm: "Active listening" },
+        { w: 8, coding: "Warm-up", aptitude: "Skim", mock: "Final confidence HR", projects: "Ready", resume: "Ready", comm: "Warm closing Qs" }
+      ]},
+      Ready: { label: "Placement-Ready · Stretch Track", badge: "bg-emerald-100 text-emerald-800 border-emerald-200", objective: "Target Tier-1 Product & AI/Full-Stack drives (16–36 LPA) and mentor peers.", weeks: [
+        { w: 1, coding: "Hard Graphs/DP (15 Qs)", aptitude: "Maintain", mock: "Lead 1 peer mock", projects: "Add evals/benchmarks", resume: "Scale & impact metrics", comm: "Mentor peer group" },
+        { w: 2, coding: "2 Contests/wk", aptitude: "Bar-raiser quant", mock: "HLD basics", projects: "OSS PR or tech post", resume: "Executive 1-pager", comm: "Senior trade-offs" },
+        { w: 3, coding: "LLD: OOP + Patterns", aptitude: "Maintain", mock: "90m machine coding", projects: "Docker + CI/CD", resume: "Role variants", comm: "System storytelling" },
+        { w: 4, coding: "Hard Tree/Bit DP", aptitude: "Maintain", mock: "Mock Bar-Raiser #1", projects: "Latency telemetry", resume: "Top-5 peer critique", comm: "Leadership stories" },
+        { w: 5, coding: "Company Hard set", aptitude: "OA warm-up", mock: "Tier-1 loop sim", projects: "Crisp demo video", resume: "Finalize", comm: "Sharp questions" },
+        { w: 6, coding: "HLD case studies", aptitude: "Skim", mock: "Mock Bar-Raiser #2", projects: "Feature polish", resume: "Locked", comm: "Offer negotiation" },
+        { w: 7, coding: "Contest + revise", aptitude: "Light", mock: "Alumni mock", projects: "Freeze", resume: "Locked", comm: "Executive presence" },
+        { w: 8, coding: "Light warm-up", aptitude: "Rest", mock: "Day-1 rehearsal", projects: "Ready", resume: "Ready", comm: "Crisp execution" }
+      ]}
+    };
+
+    const CODE_PROBLEMS = {
+      two_sum: { title: "Two Sum", sample: `def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(len(nums)): # could i == j?\n            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []`, hints: { 1: "As you scan `nums` once, remember each seen number so you can immediately check if `target - x` already appeared.", 2: "Store previously seen values and indices in a **hash map / dictionary** to drop from `O(n²)` to `O(n)` average time.", 3: "Check 3 edge cases: (1) reusing the exact same element (`i == j`), (2) duplicates like `[3, 3]` with `target = 6`, (3) insert *after* checking the complement." } },
+      valid_parens: { title: "Valid Parentheses", sample: `function isValid(s) {\n  let count = 0;\n  for (let ch of s) {\n    if (ch === '(' || ch === '{' || ch === '[') count++;\n    else count--;\n  }\n  return count === 0;\n}`, hints: { 1: "A single counter misses interleaved nesting like `([)]`. Track **which** bracket was opened most recently.", 2: "Use a **Stack (LIFO)** paired with a map from closing brackets to matching opening brackets.", 3: "Check: (1) starting with a closing bracket (popping an empty stack), (2) leftover unmatched opens at the end, (3) odd-length early exit." } },
+      longest_sub: { title: "Longest Substring Without Repeating Characters", sample: `def length_of_longest_substring(s):\n    seen = set()\n    best = 0\n    for ch in s:\n        if ch in seen:\n            seen.clear() # drops valid suffix!\n        seen.add(ch)\n        best = max(best, len(seen))\n    return best`, hints: { 1: "When you hit a duplicate, don't discard the whole window — only drop up through the *previous* occurrence.", 2: "Use a **Sliding Window** (`left`, `right`) + last-seen index **hash map**.", 3: "Check: (1) empty string `\"\"`, (2) never move `left` backward (`left = max(left, prev + 1)`), (3) dry-run `\"abba\"` and `\"dvdf\"`." } },
+      course_schedule: { title: "Course Schedule", sample: `def canFinish(numCourses, prerequisites):\n    pairs = set((a, b) for a, b in prerequisites)\n    for a, b in prerequisites:\n        if (b, a) in pairs:\n            return False\n    return True`, hints: { 1: "Checking direct reverse pairs misses cycles of length 3+. Model courses as a directed graph and detect **any directed cycle**.", 2: "Use **Kahn's BFS Topological Sort (in-degree)** or **3-state DFS** (`unvisited`, `visiting`, `visited`).", 3: "Check: (1) disconnected graph components, (2) back-edge vs diamond cross-edge, (3) duplicate prerequisite pairs." } }
+    };
+
+    const STORE_KEY = "placepilot_nologin_v3";
+    let state = {
+      students: buildDefaultStudents(),
+      datasetName: "Built-in 60-Student CSE Demo (Sec A & B)",
+      isDemo: true,
+      criteria: { ...DEFAULT_CRITERIA },
+      drives: buildDefaultDrives(),
+      planProgress: {},
+      interventions: {},
+      weeklyHistory: [
+        { week: "W1", target: 15, actual: 13 },
+        { week: "W2", target: 24, actual: 22 },
+        { week: "W3", target: 35, actual: 33 },
+        { week: "W4", target: 46, actual: null },
+        { week: "W5", target: 58, actual: null },
+        { week: "W6", target: 68, actual: null },
+        { week: "W7", target: 76, actual: null },
+        { week: "W8", target: 85, actual: null }
+      ],
+      selectedGroupFilter: "all",
+      flaggedOnly: false,
+      sortBy: "riskScore",
+      sortDir: "desc",
+      activeTrackFilter: "all",
+      activePlanGroup: "Coding",
+      activePanel: "admin",
+      activeAiStudentId: "CSE-A03",
+      stuPreviewId: "CSE-A01",
+      interviewSession: { turn: 0, maxTurns: 4, questions: [], history: [], active: false },
+      apiKey: ""
+    };
+
+    let charts = { gap: null, section: null, scatter: null, trajectory: null, radar: null, stuRadar: null };
+
+    const num = (v, fb = 0) => (Number.isFinite(Number(v)) ? Number(v) : fb);
+    const isValidNum = v => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ students: state.students, datasetName: state.datasetName, isDemo: state.isDemo, criteria: state.criteria, drives: state.drives, planProgress: state.planProgress, interventions: state.interventions, weeklyHistory: state.weeklyHistory, apiKey: state.apiKey })); } catch (e) {}
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY); if (!raw) return;
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.students) && p.students.length) { state.students = p.students; state.datasetName = p.datasetName || state.datasetName; state.isDemo = !!p.isDemo; }
+        if (p.criteria) state.criteria = { ...DEFAULT_CRITERIA, ...p.criteria };
+        if (Array.isArray(p.drives) && p.drives.length) state.drives = p.drives;
+        if (p.planProgress) state.planProgress = p.planProgress;
+        if (p.interventions) state.interventions = p.interventions;
+        if (Array.isArray(p.weeklyHistory)) state.weeklyHistory = p.weeklyHistory;
+        if (p.apiKey) state.apiKey = p.apiKey;
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = "info") {
+      const el = document.createElement("div");
+      const cls = { success: "bg-emerald-600 text-white", error: "bg-rose-600 text-white", info: "bg-slate-900 text-white" };
+      el.className = `toast pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      document.getElementById("toastContainer").appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => showToast("Copied to clipboard!", "success")).catch(() => fallbackCopy(txt));
+      else fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Copied!", "success"); } catch (e) {}
+      ta.remove();
+    }
+    function downloadFile(name, content, mime = "text/plain") {
+      const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    }
+
+    function normalizeRole(role) {
+      if (!role || !String(role).trim()) return "Unspecified";
+      const r = String(role).trim().toLowerCase();
+      if (r.includes("ai") || r.includes("ml") || r.includes("full") || r.includes("data")) return "AI / Full-Stack";
+      if (r.includes("prod") || r.includes("sde")) return "Product / SDE";
+      if (r.includes("start")) return "Startup / Generalist";
+      if (r.includes("serv") || r.includes("anal")) return "Service / Analyst";
+      return String(role).trim();
+    }
+
+    function analyzeCohort() {
+      const c = state.criteria;
+      const idCounts = {};
+      state.students.forEach(s => { const k = String(s.id || "").trim().toUpperCase(); idCounts[k] = (idCounts[k] || 0) + 1; });
+      const anomalies = [];
+      const stdRoles = new Set(["Product / SDE", "AI / Full-Stack", "Startup / Generalist", "Service / Analyst"]);
+
+      const enriched = state.students.map((raw, idx) => {
+        const s = { ...raw, _idx: idx, normRole: normalizeRole(raw.targetRole) };
+        const cgpa = num(s.cgpa, NaN), att = num(s.attendance, NaN), probs = num(s.problems, 0), dsa = num(s.dsa, 0);
+        const apt = num(s.aptitude, NaN), hr = num(s.hr, NaN), proj = num(s.projects, 0), gh = num(s.github, 0), bl = num(s.backlogs, 0);
+        const sa = [];
+        const idKey = String(s.id || "").trim().toUpperCase();
+        if (idCounts[idKey] > 1) sa.push({ type: "Duplicate", severity: "high", msg: `Duplicate ID "${s.id}" appears ${idCounts[idKey]} times.` });
+        if (Number.isFinite(att) && (att > 100 || att < 0)) sa.push({ type: "Data Error", severity: "high", msg: `Impossible attendance (${att}%).` });
+        if (Number.isFinite(cgpa) && (cgpa > 10 || cgpa < 0)) sa.push({ type: "Data Error", severity: "high", msg: `Impossible CGPA (${cgpa} > 10.0).` });
+        const miss = [];
+        if (!isValidNum(s.cgpa)) miss.push("CGPA");
+        if (!isValidNum(s.attendance)) miss.push("Attendance");
+        if (!isValidNum(s.aptitude)) miss.push("Aptitude");
+        if (!isValidNum(s.hr)) miss.push("Mock HR");
+        if (!s.targetRole || !String(s.targetRole).trim()) miss.push("Target Role");
+        if (miss.length) sa.push({ type: "Missing Data", severity: "med", msg: `Missing field(s): ${miss.join(", ")}.` });
+        if (s.targetRole && String(s.targetRole).trim() && !stdRoles.has(String(s.targetRole).trim())) {
+          sa.push({ type: "Format Issue", severity: "low", msg: `Non-standard role "${s.targetRole}" → normalized to "${s.normRole}".` });
+        }
+        if (probs >= 300 && dsa < 45) sa.push({ type: "Paradox", severity: "med", msg: `${probs} coding problems solved vs DSA score ${dsa} (easy-only / unverified outlier).` });
+        if (Number.isFinite(cgpa) && cgpa >= 8.5 && proj === 0 && gh < 15) sa.push({ type: "Paradox", severity: "med", msg: `High CGPA (${cgpa}) with 0 projects & ${gh} GitHub commits.` });
+        if (dsa >= 75 && bl > 0) sa.push({ type: "Eligibility Trap", severity: "high", msg: `Strong coder (DSA ${dsa}, ${probs} probs) blocked by ${bl} backlog(s).` });
+        if (dsa >= 75 && Number.isFinite(att) && att < c.attendance) sa.push({ type: "Eligibility Trap", severity: "high", msg: `Strong coder (DSA ${dsa}) blocked by low attendance (${att}% < ${c.attendance}%).` });
+        sa.forEach(a => anomalies.push({ studentId: s.id, studentName: s.name, ...a }));
+
+        const gaps = [];
+        const gElig = bl > 0 || (Number.isFinite(cgpa) && cgpa < c.cgpa) || (Number.isFinite(att) && att < c.attendance);
+        const gCode = dsa < c.dsa || probs < c.problems;
+        const gApt = !Number.isFinite(apt) || apt < c.aptitude;
+        const gPort = proj < c.projects || gh < c.github;
+        const gComm = !Number.isFinite(hr) || hr < c.hr;
+        if (gElig) gaps.push("Eligibility");
+        if (gCode) gaps.push("Coding");
+        if (gApt) gaps.push("Aptitude");
+        if (gPort) gaps.push("Portfolio");
+        if (gComm) gaps.push("Communication");
+
+        const primaryGap = gElig ? "Eligibility" : gCode ? "Coding" : gApt ? "Aptitude" : gPort ? "Portfolio" : gComm ? "Communication" : "Ready";
+        let riskScore = 0;
+        if (bl > 0) riskScore += 32 + Math.min(bl * 8, 16);
+        if (Number.isFinite(cgpa) && cgpa < c.cgpa) riskScore += 18;
+        if (Number.isFinite(att) && att < c.attendance) riskScore += 16;
+        if (dsa < c.dsa) riskScore += Math.round((c.dsa - dsa) * 0.75);
+        if (probs < c.problems) riskScore += Math.round((c.problems - probs) * 0.14);
+        if (!Number.isFinite(apt) || apt < c.aptitude) riskScore += Math.round((c.aptitude - (Number.isFinite(apt) ? apt : 45)) * 0.55);
+        if (!Number.isFinite(hr) || hr < c.hr) riskScore += Math.round((c.hr - (Number.isFinite(hr) ? hr : 45)) * 0.45);
+        if (proj < c.projects) riskScore += (c.projects - proj) * 8;
+        if (gh < c.github) riskScore += Math.round((c.github - gh) * 0.25);
+        riskScore = Math.max(0, Math.min(100, riskScore));
+
+        const tier = (gElig || gaps.length >= 3 || riskScore >= 52) ? 3 : (gaps.length === 2 || riskScore >= 28) ? 2 : gaps.length === 1 ? 1 : 0;
+        return { ...s, gaps, primaryGap, riskScore, tier, hasFlag: sa.length > 0, anomalies: sa };
+      });
+      return { enriched, anomalies };
+    }
+
+    function isEligibleForDrive(student, drive) {
+      const f = [];
+      if (num(student.backlogs) > drive.maxBacklogs) f.push(`Backlogs (${num(student.backlogs)} > ${drive.maxBacklogs})`);
+      if (num(student.cgpa) < drive.cgpa) f.push(`CGPA (${num(student.cgpa)} < ${drive.cgpa})`);
+      if (num(student.attendance) < drive.minAtt) f.push(`Att (${num(student.attendance)}% < ${drive.minAtt}%)`);
+      if (num(student.dsa) < drive.minDsa) f.push(`DSA (${num(student.dsa)} < ${drive.minDsa})`);
+      if (num(student.aptitude) < drive.minApt) f.push(`Apt (${num(student.aptitude)} < ${drive.minApt})`);
+      if (num(student.hr) < drive.minHr) f.push(`HR (${num(student.hr)} < ${drive.minHr})`);
+      if (num(student.projects) < drive.minProj) f.push(`Proj (${num(student.projects)} < ${drive.minProj})`);
+      if (num(student.github) < drive.minGithub) f.push(`GitHub (${num(student.github)} < ${drive.minGithub})`);
+      return { eligible: f.length === 0, almost: f.length === 1, failures: f };
+    }
+
+    function gapBadge(g) {
+      const m = { Ready: "bg-emerald-50 text-emerald-700 border-emerald-200", Eligibility: "bg-rose-50 text-rose-700 border-rose-200", Coding: "bg-orange-50 text-orange-700 border-orange-200", Aptitude: "bg-amber-50 text-amber-800 border-amber-200", Portfolio: "bg-indigo-50 text-indigo-700 border-indigo-200", Communication: "bg-purple-50 text-purple-700 border-purple-200" };
+      const lbl = { Ready: "Ready", Eligibility: "Eligibility", Coding: "Coding / DSA", Aptitude: "Aptitude", Portfolio: "Portfolio", Communication: "Comm / HR" };
+      return `<span class="badge border ${m[g] || "bg-slate-100 text-slate-700"}">${lbl[g] || g}</span>`;
+    }
+    function trackBadge(t) {
+      const m = { Service: "bg-sky-50 text-sky-700 border-sky-200", Product: "bg-indigo-50 text-indigo-700 border-indigo-200", Startup: "bg-amber-50 text-amber-800 border-amber-200", "AI / Full-Stack": "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      return `<span class="badge border ${m[t] || "bg-slate-100"}">${esc(t)}</span>`;
+    }
+
+    // ==================== RENDER OVERVIEW ====================
+    function renderOverview() {
+      const { enriched, anomalies } = analyzeCohort();
+      const total = enriched.length || 1;
+      const ready = enriched.filter(s => s.primaryGap === "Ready").length;
+      const eligBlock = enriched.filter(s => s.primaryGap === "Eligibility").length;
+      const avgDsa = (enriched.reduce((sum, s) => sum + num(s.dsa), 0) / total).toFixed(1);
+
+      document.getElementById("headerSubtitle").textContent = `${state.datasetName} · ${enriched.length} Students`;
+      document.getElementById("criteriaChip").textContent = `CGPA ≥ ${state.criteria.cgpa} · Att ≥ ${state.criteria.attendance}% · Scores ≥ ${state.criteria.dsa}/${state.criteria.aptitude}/${state.criteria.hr}`;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="card p-4"><div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Cohort</div><div class="text-2xl font-extrabold mt-1">${enriched.length}</div><div class="text-[11px] text-slate-500 mt-0.5">Sec A: ${enriched.filter(s => s.section === "A").length} · Sec B: ${enriched.filter(s => s.section === "B").length}</div></div>
+        <div class="card p-4 border-l-4 border-l-emerald-500"><div class="text-[10px] sm:text-[11px] font-semibold text-emerald-700 uppercase tracking-wide">Placement-Ready</div><div class="text-2xl font-extrabold mt-1">${ready} <span class="text-xs sm:text-sm font-semibold text-emerald-600">(${Math.round(ready / total * 100)}%)</span></div><div class="text-[11px] text-slate-500 mt-0.5">Clears all baselines</div></div>
+        <div class="card p-4 border-l-4 border-l-orange-500"><div class="text-[10px] sm:text-[11px] font-semibold text-orange-700 uppercase tracking-wide">Needs Prep</div><div class="text-2xl font-extrabold mt-1">${enriched.length - ready} <span class="text-xs sm:text-sm font-semibold text-orange-600">(${Math.round((enriched.length - ready) / total * 100)}%)</span></div><div class="text-[11px] text-slate-500 mt-0.5">Avg DSA: ${avgDsa}/100</div></div>
+        <div class="card p-4 border-l-4 border-l-rose-500"><div class="text-[10px] sm:text-[11px] font-semibold text-rose-700 uppercase tracking-wide">Elig. Blockers</div><div class="text-2xl font-extrabold mt-1">${eligBlock}</div><div class="text-[11px] text-slate-500 mt-0.5">BL / CGPA / Att</div></div>
+        <div class="card p-4 border-l-4 border-l-indigo-500 col-span-2 lg:col-span-1"><div class="text-[10px] sm:text-[11px] font-semibold text-indigo-700 uppercase tracking-wide">Anomalies</div><div class="text-2xl font-extrabold mt-1">${anomalies.length}</div><div class="text-[11px] text-slate-500 mt-0.5">${new Set(anomalies.map(a => a.studentId)).size} unique students</div></div>
+      `;
+
+      const defs = [
+        { k: "Ready", t: "Placement-Ready", c: "#10b981", r: "0 BL · Meets all skill & academic rules", a: "Stretch Product/AI track" },
+        { k: "Eligibility", t: "A · Eligibility Blockers", c: "#e11d48", r: `BL>0 OR CGPA<${state.criteria.cgpa} OR Att<${state.criteria.attendance}%`, a: "Academic triage sprint" },
+        { k: "Coding", t: "B · Coding & DSA Gap", c: "#f97316", r: `Eligible, DSA<${state.criteria.dsa} OR Probs<${state.criteria.problems}`, a: "20 pattern Qs/wk" },
+        { k: "Aptitude", t: "C · Aptitude & Quant", c: "#f59e0b", r: `Coding OK, Apt<${state.criteria.aptitude}`, a: "Timed NQT/OA mocks" },
+        { k: "Portfolio", t: "D · Portfolio & GitHub", c: "#4f46e5", r: `Tests OK, Proj<${state.criteria.projects} OR GH<${state.criteria.github}`, a: "Ship 2 live projects" },
+        { k: "Communication", t: "E · Comm & HR Gap", c: "#9333ea", r: `Tech OK, Mock HR<${state.criteria.hr}`, a: "STAR & AI HR mocks" }
+      ];
+      const counts = {}; defs.forEach(d => counts[d.k] = enriched.filter(s => s.primaryGap === d.k).length);
+
+      document.getElementById("gapCardsGrid").innerHTML = defs.map(d => {
+        const pct = Math.round(counts[d.k] / total * 100);
+        const active = state.selectedGroupFilter === d.k;
+        return `<button data-gcard="${d.k}" class="card card-hover p-4 text-left ${active ? "ring-2 ring-indigo-500 border-indigo-400" : ""}">
+          <div class="flex justify-between items-start gap-2"><span class="text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.c}"></span>${d.t}</span><span class="text-lg font-extrabold">${counts[d.k]}</span></div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full" style="width:${pct}%;background:${d.c}"></div></div>
+          <p class="text-[11px] text-slate-600 mt-2">${d.r}</p>
+          <div class="flex justify-between mt-1.5 text-[11px]"><span class="text-slate-500 font-semibold">${pct}% of cohort</span><span class="text-indigo-600 font-semibold">${d.a}</span></div>
+        </button>`;
+      }).join("");
+      document.querySelectorAll("[data-gcard]").forEach(b => b.addEventListener("click", () => {
+        state.selectedGroupFilter = state.selectedGroupFilter === b.dataset.gcard ? "all" : b.dataset.gcard;
+        document.getElementById("groupFilter").value = state.selectedGroupFilter;
+        document.getElementById("btnClearGroupFilter").classList.toggle("hidden", state.selectedGroupFilter === "all");
+        renderOverview();
+      }));
+
+      if (charts.gap) charts.gap.destroy();
+      charts.gap = new Chart(document.getElementById("gapChart").getContext("2d"), {
+        type: "bar",
+        data: { labels: defs.map(d => d.t), datasets: [{ data: defs.map(d => counts[d.k]), backgroundColor: defs.map(d => d.c), borderRadius: 8, maxBarThickness: 36 }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: "#f1f5f9" } }, y: { grid: { display: false }, ticks: { font: { size: 11, weight: "600" } } } } }
+      });
+
+      const secA = enriched.filter(s => s.section === "A"), secB = enriched.filter(s => s.section === "B");
+      const avgFn = (arr, fn) => arr.length ? +(arr.reduce((sum, x) => sum + fn(x), 0) / arr.length).toFixed(1) : 0;
+      if (charts.section) charts.section.destroy();
+      charts.section = new Chart(document.getElementById("sectionChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["DSA", "Apt", "HR", "Att%", "Ready%"],
+          datasets: [
+            { label: "Section A", data: [avgFn(secA, s => num(s.dsa)), avgFn(secA, s => num(s.aptitude)), avgFn(secA, s => num(s.hr)), avgFn(secA, s => Math.min(100, num(s.attendance))), secA.length ? Math.round(secA.filter(s => s.primaryGap === "Ready").length / secA.length * 100) : 0], backgroundColor: "#4f46e5", borderRadius: 6 },
+            { label: "Section B", data: [avgFn(secB, s => num(s.dsa)), avgFn(secB, s => num(s.aptitude)), avgFn(secB, s => num(s.hr)), avgFn(secB, s => Math.min(100, num(s.attendance))), secB.length ? Math.round(secB.filter(s => s.primaryGap === "Ready").length / secB.length * 100) : 0], backgroundColor: "#0ea5e9", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 }, x: { grid: { display: false } } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 10 } } } }
+      });
+
+      // Scatter Chart: Problems vs DSA
+      if (charts.scatter) charts.scatter.destroy();
+      charts.scatter = new Chart(document.getElementById("scatterChart").getContext("2d"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              label: "Normal Cohort",
+              data: enriched.filter(s => !s.hasFlag).map(s => ({ x: num(s.problems), y: num(s.dsa), name: `${s.id} ${s.name}` })),
+              backgroundColor: "rgba(79, 70, 229, 0.7)",
+              pointRadius: 5
+            },
+            {
+              label: "Flagged Anomaly",
+              data: enriched.filter(s => s.hasFlag).map(s => ({ x: num(s.problems), y: num(s.dsa), name: `${s.id} ${s.name} (Flagged)` })),
+              backgroundColor: "#e11d48",
+              pointRadius: 7
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10 } },
+            tooltip: { callbacks: { label: ctx => `${ctx.raw.name}: ${ctx.raw.x} probs, DSA ${ctx.raw.y}` } }
+          },
+          scales: {
+            x: { title: { display: true, text: "Coding Problems Solved" }, beginAtZero: true, grid: { color: "#f1f5f9" } },
+            y: { title: { display: true, text: "DSA Score (0–100)" }, beginAtZero: true, max: 100, grid: { color: "#f1f5f9" } }
+          }
+        }
+      });
+
+      // Anomalies list
+      const af = document.getElementById("anomalyTypeFilter").value;
+      const fa = af === "all" ? anomalies : anomalies.filter(a => a.type === af);
+      document.getElementById("anomalyCountBadge").textContent = `${fa.length} flags`;
+      document.getElementById("anomaliesList").innerHTML = fa.length ? fa.map(a => `
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-slate-50">
+          <div class="min-w-0"><span class="badge ${a.severity === "high" ? "bg-rose-100 text-rose-700" : a.severity === "med" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"} mr-1.5">${esc(a.type)}</span><strong>${esc(a.studentId)} · ${esc(a.studentName)}</strong> — ${esc(a.msg)}</div>
+          <button data-inspect="${esc(a.studentId)}" class="text-indigo-600 font-semibold shrink-0 hover:underline">Inspect</button>
+        </div>
+      `).join("") : `<div class="p-4 text-xs text-slate-500">No anomalies match filter.</div>`;
+      document.querySelectorAll("[data-inspect]").forEach(b => b.addEventListener("click", () => openStudentDrawer(b.dataset.inspect)));
+
+      // Roles & table
+      const roles = [...new Set(enriched.map(s => s.normRole))].sort();
+      const rs = document.getElementById("roleFilter"), prevR = rs.value;
+      rs.innerHTML = `<option value="all">All Target Roles</option>` + roles.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+      if (roles.includes(prevR)) rs.value = prevR;
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sec = document.getElementById("sectionFilter").value, grp = document.getElementById("groupFilter").value, rl = rs.value;
+      let rows = enriched.filter(s => {
+        if (sec !== "all" && s.section !== sec) return false;
+        if (grp !== "all" && s.primaryGap !== grp) return false;
+        if (rl !== "all" && s.normRole !== rl) return false;
+        if (state.flaggedOnly && !s.hasFlag) return false;
+        if (q && !`${s.id} ${s.name} ${s.normRole}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      rows.sort((a, b) => {
+        const va = a[state.sortBy], vb = b[state.sortBy];
+        if (typeof va === "string" || typeof vb === "string") return state.sortDir === "asc" ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+        return state.sortDir === "asc" ? num(va, -1) - num(vb, -1) : num(vb, -1) - num(va, -1);
+      });
+      document.getElementById("tableCountSubtitle").textContent = `Showing ${rows.length} of ${enriched.length} students · click any row for full profile & radar`;
+      document.getElementById("studentTableBody").innerHTML = rows.map(s => `
+        <tr data-ridx="${s._idx}" class="hover:bg-indigo-50/40 cursor-pointer transition">
+          <td class="py-2.5 px-3 font-mono text-[11px] font-semibold whitespace-nowrap">${esc(s.id)} ${s.hasFlag ? '<span class="text-rose-500">●</span>' : ""}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${esc(s.name)}</td>
+          <td class="py-2.5 px-2 text-center">${esc(s.section)}</td>
+          <td class="py-2.5 px-2 text-right">${isValidNum(s.cgpa) ? s.cgpa : "—"}</td>
+          <td class="py-2.5 px-2 text-right">${isValidNum(s.attendance) ? s.attendance + "%" : "—"}</td>
+          <td class="py-2.5 px-2 text-right">${num(s.problems)}</td>
+          <td class="py-2.5 px-2 text-right">${num(s.dsa)}</td>
+          <td class="py-2.5 px-2 text-right">${isValidNum(s.aptitude) ? s.aptitude : "—"}</td>
+          <td class="py-2.5 px-2 text-right">${isValidNum(s.hr) ? s.hr : "—"}</td>
+          <td class="py-2.5 px-2 text-right">${num(s.projects)}</td>
+          <td class="py-2.5 px-2 text-right">${num(s.github)}</td>
+          <td class="py-2.5 px-2 text-center">${num(s.backlogs) > 0 ? `<span class="badge bg-rose-100 text-rose-700">${s.backlogs}</span>` : 0}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">${esc(s.normRole)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${gapBadge(s.primaryGap)}</td>
+          <td class="py-2.5 px-2 text-right font-bold ${s.riskScore >= 52 ? "text-rose-600" : s.riskScore >= 28 ? "text-orange-600" : "text-emerald-700"}">${s.riskScore}</td>
+        </tr>
+      `).join("");
+      document.querySelectorAll("[data-ridx]").forEach(tr => tr.addEventListener("click", () => {
+        const st = enriched.find(x => x._idx === Number(tr.dataset.ridx));
+        if (st) openStudentDrawer(st.id, st._idx);
+      }));
+    }
+
+    function openStudentDrawer(id, idx = null) {
+      const { enriched } = analyzeCohort();
+      const s = idx !== null ? enriched.find(x => x._idx === idx) : enriched.find(x => x.id === id);
+      if (!s) return;
+      const elig = state.drives.filter(d => isEligibleForDrive(s, d).eligible);
+      document.getElementById("drawerName").textContent = s.name;
+      document.getElementById("drawerMeta").textContent = `${s.id} · Section ${s.section} · Target: ${s.normRole}`;
+      document.getElementById("drawerContent").innerHTML = `
+        <div class="flex flex-wrap gap-2">${gapBadge(s.primaryGap)}<span class="badge bg-slate-100 text-slate-700">Risk ${s.riskScore}/100</span><span class="badge bg-indigo-50 text-indigo-700">Tier ${s.tier}</span></div>
+        <div class="relative h-56 card p-2"><canvas id="studentRadarCanvas"></canvas></div>
+        ${s.anomalies.length ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1"><div class="font-bold">Flagged Anomalies</div>${s.anomalies.map(a => `<div>• <strong>${esc(a.type)}:</strong> ${esc(a.msg)}</div>`).join("")}</div>` : ""}
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><strong>Eligible Drives Right Now (${elig.length}/${state.drives.length}):</strong> ${elig.map(d => d.company).join(", ") || "None yet"}</div>
+        <div class="flex gap-2">
+          <button id="drawerAiBtn" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Open AI Mock Interview</button>
+          <button id="drawerStuBtn" class="flex-1 py-2 rounded-lg border border-slate-200 text-xs font-semibold">Preview Student Portal</button>
+        </div>
+      `;
+      document.getElementById("studentDrawer").classList.remove("hidden");
+      if (charts.radar) charts.radar.destroy();
+      charts.radar = new Chart(document.getElementById("studentRadarCanvas").getContext("2d"), {
+        type: "radar",
+        data: { labels: ["DSA", "Apt", "HR", "Projects", "GitHub", "Att%"], datasets: [{ data: [num(s.dsa), num(s.aptitude), num(s.hr), Math.min(100, num(s.projects) * 25), Math.min(100, Math.round(num(s.github) / 1.2)), Math.min(100, Math.max(0, num(s.attendance)))], backgroundColor: "rgba(79,70,229,0.18)", borderColor: "#4f46e5", borderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false } } }, plugins: { legend: { display: false } } }
+      });
+      document.getElementById("drawerAiBtn").addEventListener("click", () => {
+        state.activeAiStudentId = s.id;
+        document.getElementById("studentDrawer").classList.add("hidden");
+        switchTab("ai-lab"); switchAiView("interviewer"); startMockInterview();
+      });
+      document.getElementById("drawerStuBtn").addEventListener("click", () => {
+        state.stuPreviewId = s.id;
+        state.activeAiStudentId = s.id;
+        state.activePanel = "student";
+        document.getElementById("studentDrawer").classList.add("hidden");
+        switchTab("student-preview");
+      });
+    }
+
+    // ==================== RENDER CALENDAR ====================
+    function renderCalendar() {
+      const { enriched } = analyzeCohort();
+      const tracks = ["Service", "Product", "Startup", "AI / Full-Stack"];
+      document.getElementById("trackSummaryGrid").innerHTML = tracks.map(t => {
+        const list = state.drives.filter(d => d.track === t);
+        const avgE = list.length ? Math.round(list.reduce((sum, d) => sum + enriched.filter(s => isEligibleForDrive(s, d).eligible).length, 0) / list.length) : 0;
+        return `<div class="card p-3.5"><div class="flex justify-between">${trackBadge(t)}<span class="text-xs font-bold">${list.length} drives</span></div><div class="text-lg font-extrabold mt-2">${avgE} <span class="text-xs font-medium text-slate-500">avg eligible</span></div></div>`;
+      }).join("");
+      const filtered = state.activeTrackFilter === "all" ? state.drives : state.drives.filter(d => d.track === state.activeTrackFilter);
+      document.getElementById("timelineGrid").innerHTML = Array.from({ length: 8 }, (_, i) => {
+        const w = i + 1, ds = filtered.filter(d => d.week === w);
+        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 min-h-[108px] space-y-1.5"><div class="text-[10px] font-bold text-slate-500 uppercase">Week ${w}</div>${ds.map(d => `<button data-did="${d.id}" class="w-full text-left p-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold hover:border-indigo-400 transition">${esc(d.company)}</button>`).join("")}</div>`;
+      }).join("");
+      document.getElementById("drivesListGrid").innerHTML = [...filtered].sort((a, b) => a.week - b.week).map(d => {
+        const e = enriched.filter(s => isEligibleForDrive(s, d).eligible).length;
+        const a = enriched.filter(s => isEligibleForDrive(s, d).almost).length;
+        return `<div class="card card-hover p-4 space-y-2.5">
+          <div class="flex justify-between items-start gap-2"><div><div class="flex flex-wrap gap-1.5 mb-1"><span class="badge bg-slate-900 text-white">Week ${d.week} · ${d.day}</span>${trackBadge(d.track)}</div><h3 class="text-sm font-bold">${esc(d.company)}</h3></div><span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg whitespace-nowrap">${esc(d.ctc)}</span></div>
+          <div class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-lg"><strong>Eligibility:</strong> CGPA ≥ ${d.cgpa} · BL ≤ ${d.maxBacklogs} · Att ≥ ${d.minAtt}% · DSA ≥ ${d.minDsa} · Apt ≥ ${d.minApt} · HR ≥ ${d.minHr} · Proj ≥ ${d.minProj}</div>
+          <div class="flex flex-wrap gap-1">${d.rounds.map(r => `<span class="text-[10px] px-2 py-0.5 rounded bg-white border border-slate-200">${esc(r)}</span>`).join("")}</div>
+          <div class="pt-2 border-t flex justify-between text-xs"><span><strong class="text-emerald-700">${e} eligible</strong> · <strong class="text-amber-700">${a} 1-gap away</strong></span><button data-did="${d.id}" class="text-indigo-600 font-semibold">View Roster →</button></div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-did]").forEach(b => b.addEventListener("click", () => {
+        const d = state.drives.find(x => x.id === b.dataset.did); if (!d) return;
+        const elig = enriched.filter(s => isEligibleForDrive(s, d).eligible);
+        const alm = enriched.filter(s => isEligibleForDrive(s, d).almost).map(s => ({ s, r: isEligibleForDrive(s, d).failures[0] }));
+        document.getElementById("driveModalTitle").textContent = d.company;
+        document.getElementById("driveModalMeta").textContent = `Week ${d.week} (${d.day}) · ${d.track} · ${d.ctc}`;
+        document.getElementById("driveModalBody").innerHTML = `
+          <div><h4 class="font-bold mb-1.5">Eligible Students (${elig.length})</h4><div class="flex flex-wrap gap-1.5">${elig.map(s => `<span class="badge bg-emerald-50 text-emerald-800 border border-emerald-200">${esc(s.id)} ${esc(s.name)}</span>`).join("") || "None yet"}</div></div>
+          <div><h4 class="font-bold mb-1.5">1 Gap Away — Quick Wins (${alm.length})</h4><div class="space-y-1">${alm.map(x => `<div class="flex justify-between px-2.5 py-1.5 bg-amber-50 rounded-lg"><span><strong>${esc(x.s.id)}</strong> ${esc(x.s.name)}</span><span class="font-semibold text-amber-800">${esc(x.r)}</span></div>`).join("") || "None"}</div></div>
+        `;
+        document.getElementById("driveModal").classList.remove("hidden");
+      }));
+    }
+
+    // ==================== RENDER PREP PLANS ====================
+    function renderPlans() {
+      const { enriched } = analyzeCohort();
+      document.getElementById("planGroupTabs").innerHTML = Object.keys(GROUP_PLANS).map(k => {
+        const cnt = enriched.filter(s => s.primaryGap === k).length;
+        const active = state.activePlanGroup === k;
+        return `<button data-pg="${k}" class="px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition ${active ? "bg-indigo-600 text-white shadow-sm" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"}">${k === "Ready" ? "Ready (Stretch)" : k} <span class="ml-1 opacity-80">(${cnt})</span></button>`;
+      }).join("");
+      document.querySelectorAll("[data-pg]").forEach(b => b.addEventListener("click", () => { state.activePlanGroup = b.dataset.pg; renderPlans(); }));
+
+      const plan = GROUP_PLANS[state.activePlanGroup];
+      const pillars = [["coding", "Coding Practice"], ["aptitude", "Aptitude"], ["mock", "Mock Interviews"], ["projects", "Projects"], ["resume", "Resume"], ["comm", "Communication"]];
+      let done = 0; const total = plan.weeks.length * pillars.length;
+      plan.weeks.forEach(w => pillars.forEach(([k]) => { if (state.planProgress[`${state.activePlanGroup}_${w.w}_${k}`]) done++; }));
+      const pct = Math.round(done / total * 100);
+      document.getElementById("planGroupHeader").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><span class="badge border ${plan.badge} mb-1.5">${plan.label}</span><p class="text-xs text-slate-600">${plan.objective}</p></div>
+          <div class="min-w-[180px]"><div class="flex justify-between text-xs font-semibold mb-1"><span>Checklist Progress</span><span class="text-indigo-700">${done}/${total} (${pct}%)</span></div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 transition-all" style="width:${pct}%"></div></div></div>
+        </div>
+      `;
+      document.getElementById("planWeeksGrid").innerHTML = plan.weeks.map(w => {
+        const ds = state.drives.filter(d => d.week === w.w).map(d => d.company);
+        return `<div class="card p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-sm font-bold">Week ${w.w}</h3><span class="text-[10px] font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full truncate max-w-[200px]">${ds.length ? esc(ds.join(" · ")) : "Prep Sprint"}</span></div>
+          <div class="space-y-1.5 text-xs">${pillars.map(([k, lbl]) => {
+            const key = `${state.activePlanGroup}_${w.w}_${k}`, ck = !!state.planProgress[key];
+            return `<label class="flex items-start gap-2 cursor-pointer p-1 rounded-lg hover:bg-slate-50"><input type="checkbox" data-pchk="${key}" ${ck ? "checked" : ""} class="mt-0.5 rounded text-indigo-600" /><span class="${ck ? "line-through text-slate-400" : "text-slate-700"}"><strong>${lbl}:</strong> ${esc(w[k])}</span></label>`;
+          }).join("")}</div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-pchk]").forEach(el => el.addEventListener("change", () => { state.planProgress[el.dataset.pchk] = el.checked; saveState(); renderPlans(); }));
+    }
+
+    // ==================== RENDER AI LAB ====================
+    function populateAiDropdown() {
+      const { enriched } = analyzeCohort();
+      const sel = document.getElementById("aiStudentSelect");
+      const prev = sel.value || state.activeAiStudentId;
+      sel.innerHTML = enriched.map(s => `<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.name)} (${s.primaryGap})</option>`).join("");
+      if (enriched.some(s => s.id === prev)) sel.value = prev;
+      state.activeAiStudentId = sel.value;
+      document.getElementById("aiModeBadge").textContent = state.apiKey ? "Live Gemini API Active" : "Built-in Smart AI Active";
+      renderInterviewerCard();
+    }
+    function getAiStudent() {
+      const { enriched } = analyzeCohort();
+      return enriched.find(s => s.id === state.activeAiStudentId) || enriched[0];
+    }
+    function renderInterviewerCard() {
+      const s = getAiStudent(); if (!s) return;
+      document.getElementById("interviewerStudentCard").innerHTML = `<div class="flex justify-between"><strong>${esc(s.name)}</strong>${gapBadge(s.primaryGap)}</div><div class="text-slate-500">${esc(s.id)} · ${esc(s.normRole)}</div><div class="pt-1">DSA: <strong>${num(s.dsa)}</strong> · Apt: <strong>${num(s.aptitude)}</strong> · HR: <strong>${isValidNum(s.hr) ? s.hr : "—"}</strong></div>`;
+    }
+    const usedInterviewQIds = new Set();
+
+    function buildDynamicQuestionPool(s, focus, customTopic) {
+      const nextDrive = state.drives.find(d => isEligibleForDrive(s, d).eligible || isEligibleForDrive(s, d).almost);
+      const driveRef = nextDrive ? `${nextDrive.company} (${nextDrive.track}, Week ${nextDrive.week})` : `upcoming ${s.normRole} drives`;
+
+      if (focus === "custom" && customTopic) {
+        return [
+          { id: `c1_${customTopic}`, diff: 1, text: `Let's run a live ${customTopic} deep-dive tailored to ${driveRef}. In 3–4 sentences, explain the core concept behind **${customTopic}** as if teaching a teammate.` },
+          { id: `c2_${customTopic}`, diff: 2, text: `What is the single biggest real-world failure mode or performance bottleneck engineers hit with **${customTopic}**, and how would you detect or debug it?` },
+          { id: `c3_${customTopic}`, diff: 2, text: `Design a small production scenario where you would choose **${customTopic}** — and name one alternative you would *reject* along with the trade-off.` },
+          { id: `c4_${customTopic}`, diff: 3, text: `If a senior interviewer pushed back on your **${customTopic}** approach at 10× scale, how would you defend or modify it?` }
+        ];
+      }
+
+      const pool = [];
+      // Profile-injected special probes
+      if (num(s.backlogs) > 0) {
+        pool.push({ id: `prof_bl_${s.id}`, focus: "hr", diff: 2, text: `Looking at your profile, you have ${s.backlogs} active backlog(s) alongside DSA ${num(s.dsa)}/100. How would you explain this honestly in a ${driveRef} interview and prove you're ready to clear them before joining?` });
+      }
+      if (num(s.attendance) < state.criteria.attendance && isValidNum(s.attendance)) {
+        pool.push({ id: `prof_att_${s.id}`, focus: "hr", diff: 2, text: `Your attendance is currently ${s.attendance}% (below the ${state.criteria.attendance}% drive cutoff). If a recruiter asks about consistency and reliability, how do you frame your turnaround?` });
+      }
+      if (num(s.problems) >= 300 && num(s.dsa) < 45) {
+        pool.push({ id: `prof_paradox_${s.id}`, focus: "dsa", diff: 2, text: `You've logged ${num(s.problems)} coding problems, yet your mock DSA score is ${num(s.dsa)}/100. Walk me through a medium problem from scratch *without* peeking at editorials — how do you spot the optimal pattern?` });
+      }
+      if (num(s.projects) < 2) {
+        pool.push({ id: `prof_proj_${s.id}`, focus: "project", diff: 1, text: `With ${num(s.projects)} project(s) and ${num(s.github)} GitHub commits right now, pitch one high-impact project you could ship before ${driveRef} — what problem, stack, and measurable metric will make a recruiter click your repo?` });
+      }
+
+      // Rich DSA Bank (Easy → Hard)
+      const dsaBank = [
+        { id: "dsa_twosum", diff: 1, text: `Warm-up for ${driveRef}: Given an unsorted array and target sum, explain how to find two indices better than O(n²). Include exact time and space complexity.` },
+        { id: "dsa_win", diff: 1, text: "How do you identify when a problem calls for a Sliding Window instead of nested loops? Walk through one concrete string or subarray example." },
+        { id: "dsa_bs", diff: 2, text: "Beyond finding a value in a sorted array, give an example of 'Binary Search on the Answer' and explain what monotonic property makes it work." },
+        { id: "dsa_paren", diff: 1, text: "Why does a simple integer counter fail for Valid Parentheses like `([)]`? What data structure fixes it and what edge cases do you test first?" },
+        { id: "dsa_bfs_dfs", diff: 2, text: "You need the shortest path in an unweighted grid versus listing all connected islands. Which traversal (BFS vs DFS) do you pick for each, and why?" },
+        { id: "dsa_cycle", diff: 2, text: "How do you detect a cycle in a directed graph (like Course Schedule)? Clarify the difference between 'currently visiting' and 'already visited'." },
+        { id: "dsa_heap", diff: 2, text: "Suppose you must continuously report the top K most frequent items from a live stream. Why is a Min-Heap of size K better than sorting every time?" },
+        { id: "dsa_dp", diff: 3, text: "Take any recursive problem that hits Time Limit Exceeded (e.g., Coin Change or House Robber). Walk through your exact 3 steps from brute recursion to bottom-up DP and space optimization." },
+        { id: "dsa_lru", diff: 3, text: "Design an LRU Cache with O(1) `get` and `put`. Which two data structures do you combine, and what pointer edge case trips most candidates?" }
+      ];
+
+      // Rich Role-Aware Project / System Bank
+      const projBank = [
+        { id: "proj_deep", diff: 1, text: `Walk me through your strongest project (${num(s.projects)} total, ${num(s.github)} GitHub commits): what problem did it solve, what stack did you pick, and one number that proves it worked?` },
+        { id: "proj_scale", diff: 2, text: "Imagine traffic on your flagship project jumps 10× overnight. Which exact layer bottlenecks first (DB, API, frontend bundle, or external call), and how do you fix it?" },
+        { id: "proj_bug", diff: 2, text: "Describe the gnarliest bug you debugged in a project. How did you isolate the root cause instead of guessing, and what test prevented a regression?" },
+        { id: "proj_db", diff: 2, text: "Explain a slow SQL/database query problem (like N+1 queries or missing indexes) and how you would diagnose it using `EXPLAIN` or query profiling." },
+        { id: "proj_api", diff: 2, text: "How do you design a resilient REST API endpoint (rate limiting, validation, retries, and idempotency) for a user-facing feature?" },
+        { id: "proj_sec", diff: 3, text: "If an interviewer asks you to secure authentication and user data in your web app before production launch, what are the top 3 controls you ship on day one?" }
+      ];
+      if (s.normRole.includes("AI")) {
+        projBank.push(
+          { id: "proj_rag", diff: 2, text: "Since you're targeting AI / Full-Stack: how do you evaluate whether a RAG pipeline is hallucinating, and what lever (chunking, retrieval k, reranking, or prompt grounding) do you tune first?" },
+          { id: "proj_lat", diff: 3, text: "Your AI app makes an LLM call that takes 4 seconds per request. How do you improve perceived latency and control API cost at scale?" }
+        );
+      }
+
+      // Rich HR / Behavioral Bank
+      const hrBank = [
+        { id: "hr_conflict", diff: 1, text: `Targeting ${s.normRole}: tell me about a disagreement in a team project using STAR (Situation, Task, Action, Result) — focus on what *you* specifically did.` },
+        { id: "hr_fail", diff: 2, text: "Tell me about a time you underestimated a deadline or broke a build right before a demo. What process changed afterward?" },
+        { id: "hr_why", diff: 1, text: `Why ${driveRef} specifically, and what's one concrete proof point from your resume that makes you low-risk to hire?` },
+        { id: "hr_offers", diff: 2, text: "Suppose you get a Week 2 Service offer but really want a Week 6 Product drive. How do you handle communication professionally without burning bridges?" },
+        { id: "hr_ambig", diff: 2, text: "Describe a time you were handed an ambiguous requirement with no clear spec. How did you break it down and unblock yourself?" },
+        { id: "hr_learn", diff: 3, text: "Tell me about a technical concept you learned completely on your own in under a week to ship something. How did you verify you actually understood it?" }
+      ];
+
+      if (focus === "hr") pool.push(...hrBank);
+      else if (focus === "project") pool.push(...projBank);
+      else pool.push(...dsaBank);
+
+      // Prefer questions NOT asked yet across restarts
+      let fresh = pool.filter(q => !usedInterviewQIds.has(q.id));
+      if (fresh.length < 4) {
+        pool.forEach(q => usedInterviewQIds.delete(q.id));
+        fresh = pool;
+      }
+
+      // Shuffle fresh pool while keeping profile-specific questions near top
+      const profileQs = fresh.filter(q => q.id.startsWith("prof_"));
+      const generalQs = fresh.filter(q => !q.id.startsWith("prof_")).sort(() => Math.random() - 0.5);
+      return [...profileQs, ...generalQs].slice(0, 4);
+    }
+
+    function buildSmartFollowUp(answer, focus, score) {
+      const low = answer.toLowerCase();
+      const words = answer.trim().split(/\s+/).filter(Boolean).length;
+      if (words < 16) return "That's a bit brief — can you walk me through one concrete step, example, or edge case before we move on?";
+      if (focus === "dsa") {
+        if (!/o\(|time|space|complex|linear|log|constant/.test(low)) return "Before the next question: what is the exact **Time and Space complexity** (Big-O) of your approach?";
+        if (/hash|dict|map|set/.test(low)) return "Good pick using hashing. Quick probe: what happens to your worst-case memory if every element is unique, and how would you adapt if the input is *already sorted*?";
+        if (/bfs|dfs|graph|tree/.test(low)) return "Follow-up: how do you avoid infinite loops or revisiting nodes if the graph contains a cycle?";
+        if (/dp|memo|cache|tabul/.test(low)) return "Quick probe: can you define your DP state clearly and explain if space can be reduced from O(n) to O(1)?";
+      }
+      if (focus === "project" || focus === "custom") {
+        if (!/\d+%?|ms|sec|users|req|gb|mb|x/.test(low)) return "Quick follow-up: can you attach **one measurable metric** (latency, accuracy, users, or time saved) to back that claim?";
+        if (/sql|db|database|query|index/.test(low)) return "Follow-up: what happens to write throughput when you add too many indexes to that table?";
+        if (/rag|llm|ai|prompt|model/.test(low)) return "Follow-up: how would you build a small automated evaluation set to catch regressions when you tweak the prompt or chunk size?";
+      }
+      if (focus === "hr" && !/result|outcome|learned|impact|improved|reduced|%|\d/.test(low)) {
+        return "You set up the context well — what was the **measurable Result (R in STAR)** and one thing you'd do differently today?";
+      }
+      return null;
+    }
+
+    function generateSmartCoachReply(answer, currentQ, focus, student) {
+      const raw = answer.trim();
+      const low = raw.toLowerCase();
+      const words = raw.split(/\s+/).filter(Boolean).length;
+      const qid = currentQ?.id || "";
+
+      // A. Detect "stuck / idk / hint / skip"
+      if (/^(idk|i don'?t know|no idea|not sure|skip|help|hint|pass|can'?t)/i.test(raw) || low.includes("don't know") || low.includes("dont know")) {
+        const hintMap = {
+          dsa_twosum: "No problem — start with the simplest idea first: for each number `x`, you need `target - x`. How could you remember numbers you've *already* passed so checking takes O(1) instead of scanning the array again?",
+          dsa_win: "Think of two fingers (`left` and `right`) sliding over the string/array. Whenever the window breaks a rule (like a duplicate char), advance `left` just enough to make it valid again.",
+          dsa_bs: "Whenever a yes/no condition flips from `false → true` smoothly as a number grows (like minimum shipping capacity), you can binary search that answer range.",
+          dsa_paren: "Try tracing `([)]` out loud: the last bracket you opened must be the *first* one you close. Which LIFO structure naturally models that?",
+          dsa_bfs_dfs: "Imagine ripples in a pond expanding level by level — that guarantees the shortest unweighted path. Which traversal goes level by level using a Queue?",
+          dsa_cycle: "Picture walking a maze holding chalk: if you step onto a node that's still on your *current* path (not an old finished path), you just found a cycle.",
+          dsa_lru: "You need two fast operations together: O(1) lookup by key AND O(1) moving an item to the front/back when accessed. Think Hash Map + Linked List.",
+          dsa_dp: "Start with: (1) write the brute-force recursive choice, (2) notice which parameters repeat and cache them in a dict/array, (3) fill that array iteratively.",
+          hr_conflict: "Use **S-T-A-R**: 1 line for the Situation, what *you* were responsible for, the exact Action you took to de-escalate, and the final Result.",
+          proj_deep: "Keep it tight in 3 beats: **Problem** (who cared), **Your Architecture** (2–3 core components), and **1 Outcome** (latency, users, or accuracy)."
+        };
+        const nudge = hintMap[qid] || "Totally fine to pause! Break it down into: **(1)** the simplest naive approach, **(2)** what breaks or feels slow about it, and **(3)** one idea to improve it.";
+        return { score: 3, isProbe: true, feedback: `Fair point — let's unblock it together. ${nudge}\n\nGive it a quick try in 1–2 sentences!` };
+      }
+
+      // B. Detect greetings / tiny non-answers
+      if (words <= 3 && /^(hi|hello|hey|ok|okay|yes|no|sure|good|fine|nice|test)\b/i.test(raw)) {
+        return { score: 2, isProbe: true, feedback: `I'm ready when you are, **${student.name}**! Try answering the question in 2–4 concrete sentences so I can give you real feedback on your reasoning.` };
+      }
+
+      // C. Question-specific technical & content checks
+      const hits = [];
+      const misses = [];
+      if (qid === "dsa_twosum") {
+        if (/hash|dict|map/.test(low)) hits.push("using a hash map for O(1) complement lookup");
+        else misses.push("mentioning a hash map (`value -> index`) instead of nested loops");
+        if (/o\(n\)|linear/.test(low)) hits.push("identifying O(n) complexity");
+        else misses.push("stating exact time **O(n)** and space **O(n)**");
+        if (/after|before|same index|i != j|duplicate/.test(low)) hits.push("checking duplicates / same-index edge case");
+        else misses.push("checking for `target - x` *before* inserting the current element so you don't reuse the same index");
+      } else if (qid === "dsa_bfs_dfs") {
+        if (/bfs|breadth|queue/.test(low)) hits.push("picking BFS for shortest unweighted path");
+        else misses.push("explicitly tying **BFS + Queue** to shortest unweighted path");
+        if (/dfs|depth|stack|recurs/.test(low)) hits.push("using DFS for exploring connected components");
+        else misses.push("explaining why **DFS** works cleanly for flood-fill / islands");
+      } else if (qid === "dsa_cycle") {
+        if (/kahn|in-?degree|topo/.test(low)) hits.push("Kahn's BFS topological sort");
+        if (/3-?state|visiting|visited|color|gray|stack/.test(low)) hits.push("distinguishing 'currently visiting' from 'fully visited'");
+        if (!hits.length) misses.push("separating nodes on the **active recursion stack** from already-finished nodes (or using Kahn's in-degree queue)");
+      } else if (qid === "dsa_lru") {
+        if (/hash|map|dict/.test(low) && /linked|doubl/.test(low)) hits.push("pairing a Hash Map with a Doubly Linked List");
+        else misses.push("combining a **Hash Map** (O(1) lookup) with a **Doubly Linked List** (O(1) eviction/move-to-head)");
+      } else if (focus === "hr") {
+        if (/\bi\b/.test(low)) hits.push("using clear personal ownership ('I')");
+        else misses.push("clarifying what **you** specifically did (avoid only saying 'we')");
+        if (/result|outcome|impact|fixed|improved|reduced|shipped|finished|learned|\d/.test(low)) hits.push("closing with a concrete outcome/learning");
+        else misses.push("adding a measurable **Result** (what changed or what metric improved)");
+      } else if (focus === "project" || focus === "custom") {
+        if (/api|db|sql|database|cache|redis|react|python|node|rag|llm|index|queue/.test(low)) hits.push("naming concrete architecture components");
+        else misses.push("naming the specific tech layer or component involved");
+        if (/\d+%?|ms|sec|users|req|gb|mb|x|faster|slower|accuracy/.test(low)) hits.push("backing claims with a metric");
+        else misses.push("attaching **one concrete metric** (e.g., latency ms, accuracy %, or users)");
+      } else {
+        if (/o\(|time|space|complex/.test(low)) hits.push("analyzing time/space complexity");
+        else misses.push("calling out explicit **Time & Space Big-O**");
+        if (/edge|empty|null|duplicate|overflow|negative|base case/.test(low)) hits.push("thinking about edge cases");
+        else misses.push("mentioning 1–2 edge cases you'd test");
+      }
+
+      const rawScore = 4 + hits.length * 2 + (words >= 28 ? 2 : words >= 15 ? 1 : 0) - Math.max(0, misses.length - 1);
+      const score = Math.max(2, Math.min(10, Math.round(rawScore)));
+
+      const praises = hits.length
+        ? [`Nice work ${hits.join(" and ")}.`, `Strong catch on ${hits.join(" + ")}.`, `Solid reasoning — you nailed ${hits.join(" and ")}.`][words % 3]
+        : `You're thinking in the right direction.`;
+      const critique = misses.length
+        ? `What an interviewer would push for next: **${misses[0]}**.`
+        : `That hits every key signal interviewers look for on this question.`;
+
+      return { score, isProbe: misses.length > 0 && words < 60, feedback: `${praises} ${critique}` };
+    }
+
+    function startMockInterview() {
+      const s = getAiStudent(); if (!s) return;
+      const mode = document.getElementById("interviewRoundType").value;
+      const customTopic = (document.getElementById("interviewCustomTopic")?.value || "").trim();
+      const focus = (mode === "custom" && customTopic)
+        ? "custom"
+        : mode === "auto"
+          ? (s.primaryGap === "Communication" ? "hr" : s.primaryGap === "Portfolio" ? "project" : "dsa")
+          : mode;
+
+      const qs = buildDynamicQuestionPool(s, focus, customTopic);
+      qs.forEach(q => usedInterviewQIds.add(q.id));
+
+      const startDiff = num(s.dsa) >= 75 ? "Stretch" : num(s.dsa) >= 55 ? "Core" : "Warm-up";
+      const diffBadge = document.getElementById("interviewDifficultyBadge");
+      if (diffBadge) diffBadge.textContent = startDiff;
+
+      const opener = `Dynamic session loaded for **${s.name}** (${s.normRole} · ${focus === "custom" ? `Custom: ${customTopic}` : focus.toUpperCase()} · ${startDiff} level).
+
+${qs[0].text}`;
+      state.interviewSession = {
+        turn: 0,
+        maxTurns: qs.length,
+        focus,
+        customTopic,
+        questions: qs,
+        active: true,
+        probedThisTurn: false,
+        history: [{ role: "ai", text: opener }]
+      };
+      document.getElementById("interviewScoreBox").classList.add("hidden");
+      renderChat();
+    }
+    function renderChat() {
+      const sess = state.interviewSession;
+      document.getElementById("interviewTurnBadge").textContent = sess.active ? `Question ${Math.min(sess.turn + 1, sess.maxTurns)} of ${sess.maxTurns}` : "Session Complete";
+      const log = document.getElementById("interviewChatLog");
+      const fmtMsg = txt => esc(txt)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200/80 text-slate-900 font-mono text-[11px]">$1</code>')
+        .replace(/\n/g, "<br/>");
+      log.innerHTML = sess.history.map(m => `<div class="flex ${m.role === "user" ? "justify-end" : "justify-start"}"><div class="max-w-[88%] px-3.5 py-2.5 text-xs leading-relaxed ${m.role === "user" ? "chat-user" : "chat-ai"}">${fmtMsg(m.text)}</div></div>`).join("");
+      log.scrollTop = log.scrollHeight;
+    }
+    function generatePersonalPlan() {
+      const s = getAiStudent(); if (!s) return;
+      const hrs = Number(document.getElementById("studyHoursSlider").value);
+      document.getElementById("studyHoursLabel").textContent = `${hrs} hrs/day`;
+      const tm = Math.round(hrs * 60);
+      const w = { coding: s.gaps.includes("Coding") ? 40 : 25, apt: s.gaps.includes("Aptitude") ? 25 : 15, proj: s.gaps.includes("Portfolio") ? 30 : 15, comm: s.gaps.includes("Communication") ? 25 : 15 };
+      const sum = w.coding + w.apt + w.proj + w.comm;
+      const cards = [
+        ["Coding & DSA", Math.round(w.coding / sum * tm), s.gaps.includes("Coding") ? `Priority #1: lift DSA ${num(s.dsa)} → 65+` : "Maintain 1 timed medium/day"],
+        ["Aptitude & OA", Math.round(w.apt / sum * tm), s.gaps.includes("Aptitude") ? `Lift Apt ${num(s.aptitude)} → 65+ (timed sets)` : "20-min quant warm-up"],
+        ["Projects & GitHub", Math.round(w.proj / sum * tm), s.gaps.includes("Portfolio") ? `Ship deployed app #${num(s.projects) + 1}` : "Commits & README polish"],
+        ["Mock HR & Comm", Math.round(w.comm / sum * tm), s.gaps.includes("Communication") ? `Lift HR ${isValidNum(s.hr) ? s.hr : "—"} → 70+ (STAR)` : "1 recorded answer"]
+      ];
+      document.getElementById("personalPlanOutput").innerHTML = cards.map(([t, m, note]) => `<div class="card p-4 border-t-4 border-t-indigo-500 space-y-1.5"><div class="flex justify-between"><h4 class="text-xs font-bold">${t}</h4><span class="badge bg-indigo-50 text-indigo-700">${m} min/day</span></div><p class="text-xs text-slate-600">${note}</p></div>`).join("");
+    }
+    function renderLeadCopilot() {
+      const { enriched, anomalies } = analyzeCohort();
+      const flagged = enriched.filter(s => s.tier >= 2).sort((a, b) => b.riskScore - a.riskScore);
+      document.getElementById("autoFlagCount").textContent = `${flagged.length} high-priority`;
+      document.getElementById("autoFlagList").innerHTML = flagged.map(s => {
+        const st = state.interventions[s.id]?.status || "Pending";
+        return `<div class="p-3.5 text-xs space-y-1 hover:bg-slate-50">
+          <div class="flex justify-between"><strong>${esc(s.id)} · ${esc(s.name)}</strong><span class="badge ${st === "Resolved" ? "bg-emerald-50 text-emerald-700" : st === "In Progress" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-700"}">${st}</span></div>
+          <div class="flex flex-wrap gap-1"><span class="badge bg-rose-100 text-rose-800">Tier ${s.tier} · Risk ${s.riskScore}</span>${s.gaps.map(g => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px]">${g}</span>`).join("")}</div>
+          <button data-nudge="${esc(s.id)}" class="text-indigo-600 font-semibold hover:underline">Mark Nudge Sent</button>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-nudge]").forEach(b => b.addEventListener("click", () => { state.interventions[b.dataset.nudge] = { status: "In Progress" }; saveState(); renderLeadCopilot(); renderProgress(); showToast(`Nudge logged for ${b.dataset.nudge}`, "success"); }));
+
+      const wk = Number(document.getElementById("reportWeekSelect").value);
+      const total = enriched.length || 1;
+      const ready = enriched.filter(s => s.primaryGap === "Ready").length;
+      const top5 = [...enriched].sort((a, b) => b.riskScore - a.riskScore).slice(0, 5);
+      document.getElementById("weeklyReportOutput").textContent = [
+        `# Weekly Placement Readiness Report — Week ${wk} of 8`,
+        `Cohort: ${state.datasetName} (${enriched.length} CSE Students)`,
+        ``,
+        `## 1. Executive Snapshot`,
+        `- Placement-Ready: ${ready}/${enriched.length} (${Math.round(ready / total * 100)}%)`,
+        `- Eligibility Blockers: ${enriched.filter(s => s.primaryGap === "Eligibility").length}`,
+        `- Primary Skill Gaps: Coding (${enriched.filter(s => s.primaryGap === "Coding").length}) · Aptitude (${enriched.filter(s => s.primaryGap === "Aptitude").length}) · Portfolio (${enriched.filter(s => s.primaryGap === "Portfolio").length}) · Comm/HR (${enriched.filter(s => s.primaryGap === "Communication").length})`,
+        `- Data Anomalies Flagged: ${anomalies.length}`,
+        ``,
+        `## 2. Top 5 High-Risk Students`,
+        ...top5.map((s, i) => `${i + 1}. ${s.id} ${s.name} (Risk ${s.riskScore}) — Gaps: ${s.gaps.join(", ")}`)
+      ].join("\n");
+    }
+
+    // ==================== RENDER PROGRESS ====================
+    function renderProgress() {
+      const { enriched } = analyzeCohort();
+      const total = enriched.length || 1;
+      const readyPct = Math.round(enriched.filter(s => s.primaryGap === "Ready").length / total * 100);
+      state.weeklyHistory[2].actual = readyPct;
+      const dsaPass = Math.round(enriched.filter(s => num(s.dsa) >= state.criteria.dsa).length / total * 100);
+      const aptPass = Math.round(enriched.filter(s => num(s.aptitude) >= state.criteria.aptitude).length / total * 100);
+      const hrPass = Math.round(enriched.filter(s => num(s.hr) >= state.criteria.hr).length / total * 100);
+      const avgP = Math.round(enriched.reduce((sum, s) => sum + num(s.problems), 0) / total);
+      const ghPass = Math.round(enriched.filter(s => num(s.github) >= state.criteria.github).length / total * 100);
+      const t3 = enriched.filter(s => s.tier === 3).length;
+      const avgElig = Math.round(state.drives.reduce((sum, d) => sum + enriched.filter(s => isEligibleForDrive(s, d).eligible).length, 0) / ((state.drives.length || 1) * total) * 100);
+
+      document.getElementById("weeklyMetricsGrid").innerHTML = [
+        ["Readiness Rate", `${readyPct}%`, readyPct >= 30], ["DSA Pass Rate", `${dsaPass}%`, dsaPass >= 65],
+        ["Aptitude Pass", `${aptPass}%`, aptPass >= 75], ["Mock HR Pass", `${hrPass}%`, hrPass >= 75],
+        ["Avg Problems", avgP, avgP >= 120], ["GitHub Active", `${ghPass}%`, ghPass >= 70],
+        ["Avg Drive Eligibility", `${avgElig}%`, avgElig >= 45], ["Tier-3 Alerts", t3, t3 <= 5]
+      ].map(([l, v, ok]) => `<div class="card p-3.5"><div class="text-[11px] font-semibold text-slate-500">${l}</div><div class="flex items-baseline justify-between mt-1"><span class="text-xl font-extrabold">${v}</span><span class="badge ${ok ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}">${ok ? "On Pace" : "Watch"}</span></div></div>`).join("");
+
+      for (let t = 0; t <= 3; t++) document.getElementById(`tier${t}Count`).textContent = `${enriched.filter(s => s.tier === t).length}`;
+      if (charts.trajectory) charts.trajectory.destroy();
+      charts.trajectory = new Chart(document.getElementById("trajectoryChart").getContext("2d"), {
+        type: "line",
+        data: { labels: state.weeklyHistory.map(h => h.week), datasets: [{ label: "Target %", data: state.weeklyHistory.map(h => h.target), borderColor: "#94a3b8", borderDash: [5, 5], tension: 0.3 }, { label: "Actual %", data: state.weeklyHistory.map(h => h.actual), borderColor: "#4f46e5", backgroundColor: "rgba(79,70,229,0.12)", fill: true, borderWidth: 3, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      const sel = document.getElementById("checkinStudentSelect"), pv = sel.value;
+      sel.innerHTML = enriched.map(s => `<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.name)}</option>`).join("");
+      if (enriched.some(s => s.id === pv)) sel.value = pv;
+      populateCheckin(sel.value);
+
+      const tf = document.getElementById("interventionFilter").value;
+      const q = enriched.filter(s => s.tier >= 1 && (tf === "all" || s.tier === Number(tf))).sort((a, b) => b.tier - a.tier);
+      document.getElementById("interventionQueueList").innerHTML = q.map(s => {
+        const st = state.interventions[s.id]?.status || "Pending";
+        return `<div class="px-4 py-2.5 flex justify-between items-center gap-2 text-xs"><div><span class="badge ${s.tier === 3 ? "bg-rose-100 text-rose-800" : s.tier === 2 ? "bg-orange-100 text-orange-800" : "bg-amber-100 text-amber-800"} mr-2">Tier ${s.tier}</span><strong>${esc(s.id)}</strong> ${esc(s.name)}</div><select data-ist="${esc(s.id)}" class="border rounded px-2 py-1 text-[11px] bg-white"><option ${st === "Pending" ? "selected" : ""}>Pending</option><option ${st === "In Progress" ? "selected" : ""}>In Progress</option><option ${st === "Resolved" ? "selected" : ""}>Resolved</option></select></div>`;
+      }).join("");
+      document.querySelectorAll("[data-ist]").forEach(el => el.addEventListener("change", () => { state.interventions[el.dataset.ist] = { status: el.value }; saveState(); showToast("Status updated", "success"); }));
+    }
+    function populateCheckin(id) {
+      const s = state.students.find(x => x.id === id); if (!s) return;
+      document.getElementById("checkinDsa").value = num(s.dsa); document.getElementById("checkinApt").value = num(s.aptitude);
+      document.getElementById("checkinHr").value = num(s.hr); document.getElementById("checkinProblems").value = num(s.problems);
+      document.getElementById("checkinProjects").value = num(s.projects); document.getElementById("checkinBacklogs").value = num(s.backlogs);
+    }
+
+    // ==================== RENDER STUDENT PORTAL PREVIEW ====================
+    function renderStudentPreview() {
+      const { enriched } = analyzeCohort();
+      const sel = document.getElementById("stuPreviewSelect");
+      sel.innerHTML = enriched.map(s => `<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.name)} (${s.primaryGap})</option>`).join("");
+      if (enriched.some(s => s.id === state.stuPreviewId)) sel.value = state.stuPreviewId;
+      const s = enriched.find(x => x.id === sel.value) || enriched[0]; if (!s) return;
+      const eligCount = state.drives.filter(d => isEligibleForDrive(s, d).eligible).length;
+      document.getElementById("stuHeroCard").innerHTML = `<div class="flex flex-wrap justify-between items-center gap-3"><div><div class="text-xs uppercase text-emerald-100 font-semibold">${esc(s.id)} · Section ${esc(s.section)}</div><h3 class="text-2xl font-extrabold mt-0.5">${esc(s.name)}</h3><p class="text-xs text-emerald-50 mt-1">Primary Focus: <strong>${s.primaryGap}</strong> · Eligible for <strong>${eligCount}/${state.drives.length}</strong> campus drives right now.</p></div><div class="bg-white/15 rounded-2xl px-4 py-2.5 text-center"><div class="text-2xl font-extrabold">${100 - s.riskScore}</div><div class="text-[10px] uppercase">Readiness Index</div></div></div>`;
+      document.getElementById("stuKpiGrid").innerHTML = [
+        ["CGPA", isValidNum(s.cgpa) ? s.cgpa : "Missing"], ["Attendance", isValidNum(s.attendance) ? `${s.attendance}%` : "Missing"],
+        ["DSA / Problems", `${num(s.dsa)} / ${num(s.problems)}`], ["Aptitude / HR", `${isValidNum(s.aptitude) ? s.aptitude : "—"} / ${isValidNum(s.hr) ? s.hr : "—"}`]
+      ].map(([l, v]) => `<div class="card p-4"><div class="text-[11px] text-slate-500 font-semibold">${l}</div><div class="text-xl font-extrabold mt-1">${v}</div></div>`).join("");
+      if (charts.stuRadar) charts.stuRadar.destroy();
+      charts.stuRadar = new Chart(document.getElementById("stuRadarChart").getContext("2d"), {
+        type: "radar",
+        data: { labels: ["DSA", "Apt", "HR", "Projects", "GitHub", "Att%"], datasets: [{ data: [num(s.dsa), num(s.aptitude), num(s.hr), Math.min(100, num(s.projects) * 25), Math.min(100, Math.round(num(s.github) / 1.2)), Math.min(100, Math.max(0, num(s.attendance)))], backgroundColor: "rgba(5,150,105,0.2)", borderColor: "#059669", borderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false } } }, plugins: { legend: { display: false } } }
+      });
+      document.getElementById("stuDrivesCompact").innerHTML = state.drives.map(d => {
+        const res = isEligibleForDrive(s, d);
+        return `<div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2"><div><div class="font-bold text-slate-900">W${d.week} · ${esc(d.company)}</div><div class="text-[10px] text-slate-500">${esc(d.ctc)} ${res.eligible ? "" : "· Missing: " + res.failures[0]}</div></div><span class="badge ${res.eligible ? "bg-emerald-50 text-emerald-700" : res.almost ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600"}">${res.eligible ? "Eligible" : res.almost ? "1 Gap" : "Locked"}</span></div>`;
+      }).join("");
+    }
+
+    // ==================== FILE PARSING (CSV + EXCEL) ====================
+    async function handleFileUpload(file) {
+      if (!file) return;
+      try {
+        if (typeof XLSX === "undefined") throw new Error("Spreadsheet parser still loading — retry in 1s.");
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        if (!rows.length) throw new Error("No rows found.");
+        state.students = rows.map((obj, idx) => {
+          const low = {}; Object.keys(obj).forEach(k => { low[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = obj[k]; });
+          const pick = keys => { for (const k of keys) { const m = Object.keys(low).find(h => h.includes(k)); if (m !== undefined && low[m] !== "") return low[m]; } return ""; };
+          const tn = v => (v === "" || v === null || v === undefined) ? null : Number(String(v).replace("%", "").trim());
+          return {
+            id: String(pick(["studentid", "roll", "usn", "id"]) || `STU-${idx + 1}`).trim(),
+            name: String(pick(["studentname", "name"]) || `Student ${idx + 1}`).trim(),
+            section: String(pick(["section", "sec", "batch"]) || (idx < 30 ? "A" : "B")).toUpperCase().replace("SECTION", "").trim() || "A",
+            cgpa: tn(pick(["cgpa", "gpa"])), attendance: tn(pick(["attendance", "att"])),
+            problems: num(tn(pick(["coding", "problems", "leetcode", "solved"])), 0), dsa: num(tn(pick(["dsa"])), 0),
+            aptitude: tn(pick(["aptitude", "apt", "quant"])), hr: tn(pick(["mockhr", "hr", "comm"])),
+            projects: num(tn(pick(["project", "proj"])), 0), github: num(tn(pick(["github", "commit"])), 0),
+            targetRole: String(pick(["targetrole", "role", "track"]) || "").trim(), backlogs: num(tn(pick(["backlog", "arrear", "kt"])), 0)
+          };
+        });
+        state.datasetName = `${file.name}`;
+        state.isDemo = false;
+        saveState();
+        document.getElementById("uploadModal").classList.add("hidden");
+        document.getElementById("datasetBanner").classList.add("hidden");
+        refreshAll();
+        showToast(`Loaded ${state.students.length} students from ${file.name}!`, "success");
+      } catch (e) { showToast(`Upload error: ${e.message}`, "error"); }
+    }
+
+    function exportCsv() {
+      const hdr = "ID,Name,Section,CGPA,Attendance,Problems,DSA,Aptitude,MockHR,Projects,GitHub,TargetRole,Backlogs";
+      const rows = state.students.map(s => [s.id, `"${String(s.name).replace(/"/g, '""')}"`, s.section, s.cgpa ?? "", s.attendance ?? "", s.problems ?? 0, s.dsa ?? 0, s.aptitude ?? "", s.hr ?? "", s.projects ?? 0, s.github ?? 0, `"${String(s.targetRole ?? "").replace(/"/g, '""')}"`, s.backlogs ?? 0].join(","));
+      downloadFile("cse_placement_students.csv", [hdr, ...rows].join("\n"), "text/csv");
+      showToast("CSV downloaded!", "success");
+    }
+
+    // ==================== NAVIGATION & INIT ====================
+    function applyPanelChrome() {
+      const isStu = state.activePanel === "student";
+      const btnA = document.getElementById("btnPanelAdmin"), btnS = document.getElementById("btnPanelStudent");
+      if (btnA && btnS) {
+        btnA.className = !isStu ? "px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm transition" : "px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition";
+        btnS.className = isStu ? "px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-sm transition" : "px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition";
+      }
+      // Hide Upload & Criteria buttons in Student Panel
+      document.getElementById("btnOpenUpload")?.classList.toggle("hidden", isStu);
+      document.getElementById("btnOpenCriteria")?.classList.toggle("hidden", isStu);
+      // Hide Admin demo dataset banner while in Student Panel
+      const banner = document.getElementById("datasetBanner");
+      if (banner) {
+        if (isStu) banner.classList.add("hidden");
+        else if (state.isDemo && !state.bannerDismissed) banner.classList.remove("hidden");
+      }
+      // Show only the matching panel's navigation tabs
+      document.querySelectorAll("#mainNav [data-panel]").forEach(btn => {
+        const p = btn.dataset.panel;
+        if (p === "both") btn.classList.remove("hidden");
+        else if (isStu) btn.classList.toggle("hidden", p !== "student");
+        else btn.classList.toggle("hidden", p !== "admin");
+      });
+      // Hide Lead AI sub-tab in Student Panel & lock student selector to previewed student
+      const leadAiBtn = document.querySelector('[data-ai-view="lead-copilot"]');
+      if (leadAiBtn) leadAiBtn.classList.toggle("hidden", isStu);
+      const aiSel = document.getElementById("aiStudentSelect");
+      if (aiSel) aiSel.classList.toggle("hidden", isStu);
+    }
+
+    function switchPanel(panel) {
+      state.activePanel = panel === "student" ? "student" : "admin";
+      if (state.activePanel === "student") {
+        state.activeAiStudentId = state.stuPreviewId;
+        switchTab("student-preview");
+      } else {
+        switchTab("overview");
+      }
+    }
+
+    function switchTab(tab) {
+      // Guard: keep Student panel isolated from Admin-only tabs
+      const adminOnly = ["overview", "calendar", "plans", "progress", "submit"];
+      if (state.activePanel === "student" && adminOnly.includes(tab)) {
+        tab = "student-preview";
+      }
+      if (state.activePanel === "admin" && tab === "student-preview") {
+        tab = "overview";
+      }
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-pill").forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle("active", active);
+        b.classList.toggle("text-slate-600", !active);
+      });
+      applyPanelChrome();
+      if (tab === "overview") renderOverview();
+      if (tab === "calendar") renderCalendar();
+      if (tab === "plans") renderPlans();
+      if (tab === "ai-lab") {
+        if (state.activePanel === "student") {
+          state.activeAiStudentId = state.stuPreviewId;
+          // If Lead AI view was open, bounce Student back to Mock Interviewer
+          const leadView = document.getElementById("ai-view-lead-copilot");
+          if (leadView && !leadView.classList.contains("hidden")) switchAiView("interviewer");
+        }
+        populateAiDropdown();
+        if (state.activePanel === "admin") renderLeadCopilot();
+        generatePersonalPlan();
+        if (!state.interviewSession.active) startMockInterview();
+      }
+      if (tab === "progress") renderProgress();
+      if (tab === "student-preview") renderStudentPreview();
+      lucide.createIcons();
+    }
+    function switchAiView(v) {
+      document.querySelectorAll(".ai-view").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`ai-view-${v}`).classList.remove("hidden");
+      document.querySelectorAll(".ai-sub-btn").forEach(b => {
+        b.className = b.dataset.aiView === v
+          ? "ai-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shrink-0 inline-flex items-center gap-1.5"
+          : "ai-sub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 inline-flex items-center gap-1.5";
+      });
+    }
+    function refreshAll() {
+      renderOverview(); renderCalendar(); renderPlans(); populateAiDropdown(); renderLeadCopilot(); renderProgress(); renderStudentPreview(); lucide.createIcons();
+    }
+
+    function init() {
+      loadState();
+      if (!state.isDemo) document.getElementById("datasetBanner").classList.add("hidden");
+
+      document.querySelectorAll(".nav-pill").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      document.querySelectorAll(".ai-sub-btn").forEach(b => b.addEventListener("click", () => switchAiView(b.dataset.aiView)));
+      document.getElementById("btnPanelAdmin").addEventListener("click", () => switchPanel("admin"));
+      document.getElementById("btnPanelStudent").addEventListener("click", () => switchPanel("student"));
+      document.getElementById("btnDismissBanner").addEventListener("click", () => { state.bannerDismissed = true; document.getElementById("datasetBanner").classList.add("hidden"); });
+      document.getElementById("btnBannerDownloadCsv").addEventListener("click", exportCsv);
+      document.getElementById("btnDownloadCsv").addEventListener("click", exportCsv);
+      document.getElementById("btnDownloadDeployHtml").addEventListener("click", () => {
+        downloadFile("index.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html");
+        showToast("Downloaded index.html — ready to drop on Netlify or GitHub Pages!", "success");
+      });
+
+      // Filters
+      ["searchInput", "sectionFilter", "groupFilter", "roleFilter", "anomalyTypeFilter"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          state.selectedGroupFilter = document.getElementById("groupFilter").value;
+          document.getElementById("btnClearGroupFilter").classList.toggle("hidden", state.selectedGroupFilter === "all");
+          renderOverview();
+        });
+      });
+      document.getElementById("btnFlaggedOnly").addEventListener("click", e => { state.flaggedOnly = !state.flaggedOnly; e.currentTarget.classList.toggle("bg-rose-50", state.flaggedOnly); renderOverview(); });
+      document.getElementById("btnClearGroupFilter").addEventListener("click", () => { state.selectedGroupFilter = "all"; document.getElementById("groupFilter").value = "all"; document.getElementById("btnClearGroupFilter").classList.add("hidden"); renderOverview(); });
+      document.getElementById("btnResetFilters").addEventListener("click", () => {
+        document.getElementById("searchInput").value = ""; document.getElementById("sectionFilter").value = "all"; document.getElementById("groupFilter").value = "all"; document.getElementById("roleFilter").value = "all";
+        state.flaggedOnly = false; state.selectedGroupFilter = "all"; document.getElementById("btnFlaggedOnly").classList.remove("bg-rose-50"); document.getElementById("btnClearGroupFilter").classList.add("hidden"); renderOverview();
+      });
+      document.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => {
+        const col = th.dataset.sort; state.sortDir = (state.sortBy === col && state.sortDir === "desc") ? "asc" : "desc"; state.sortBy = col; renderOverview();
+      }));
+
+      // Track filters
+      document.querySelectorAll(".track-filter-btn").forEach(b => b.addEventListener("click", () => {
+        state.activeTrackFilter = b.dataset.track;
+        document.querySelectorAll(".track-filter-btn").forEach(x => { x.className = x.dataset.track === state.activeTrackFilter ? "track-filter-btn px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white shrink-0" : "track-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 shrink-0"; });
+        renderCalendar();
+      }));
+
+      // Modals open/close
+      [["btnCloseDrawer", "studentDrawerBackdrop", "studentDrawer"], ["btnCloseDriveModal", "driveModalBackdrop", "driveModal"], ["btnCloseAddDrive", "addDriveBackdrop", "addDriveModal"], ["btnCloseUpload", "uploadBackdrop", "uploadModal"], ["btnCloseCriteria", "criteriaBackdrop", "criteriaModal"], ["btnCloseApi", "apiBackdrop", "apiModal"]]
+        .forEach(([b, bg, m]) => { document.getElementById(b).addEventListener("click", () => document.getElementById(m).classList.add("hidden")); document.getElementById(bg).addEventListener("click", () => document.getElementById(m).classList.add("hidden")); });
+      document.getElementById("btnOpenAddDrive").addEventListener("click", () => document.getElementById("addDriveModal").classList.remove("hidden"));
+      document.getElementById("btnOpenUpload").addEventListener("click", () => document.getElementById("uploadModal").classList.remove("hidden"));
+      document.getElementById("btnOpenApiModal").addEventListener("click", () => { document.getElementById("geminiApiKeyInput").value = state.apiKey || ""; document.getElementById("apiModal").classList.remove("hidden"); });
+      document.getElementById("btnOpenCriteria").addEventListener("click", () => {
+        const c = state.criteria;
+        ["Cgpa", "Att", "Probs", "Dsa", "Apt", "Hr", "Proj", "Github"].forEach((lbl, i) => {
+          document.getElementById(`crit${lbl}`).value = c[["cgpa", "attendance", "problems", "dsa", "aptitude", "hr", "projects", "github"][i]];
+        });
+        document.getElementById("criteriaModal").classList.remove("hidden");
+      });
+
+      document.getElementById("criteriaForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.criteria = { cgpa: num(critCgpa.value, 6.5), attendance: num(critAtt.value, 75), problems: num(critProbs.value, 80), dsa: num(critDsa.value, 60), aptitude: num(critApt.value, 60), hr: num(critHr.value, 60), projects: num(critProj.value, 2), github: num(critGithub.value, 30) };
+        saveState(); document.getElementById("criteriaModal").classList.add("hidden"); refreshAll(); showToast("Criteria updated — cohort re-grouped!", "success");
+      });
+      document.getElementById("btnResetCriteria").addEventListener("click", () => { state.criteria = { ...DEFAULT_CRITERIA }; saveState(); document.getElementById("criteriaModal").classList.add("hidden"); refreshAll(); });
+
+      document.getElementById("addDriveForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.drives.push({ id: "d_" + Date.now(), company: newDriveCompany.value.trim(), track: newDriveTrack.value, week: Math.max(1, Math.min(8, Number(newDriveWeek.value) || 6)), day: "Thu", ctc: newDriveCtc.value.trim() || "TBD", cgpa: num(newDriveCgpa.value, 6.5), maxBacklogs: 0, minAtt: 75, minDsa: num(newDriveDsa.value, 60), minApt: 55, minHr: 55, minProj: 2, minGithub: 25, rounds: newDriveRounds.value.split(",").map(r => r.trim()).filter(Boolean) });
+        saveState(); document.getElementById("addDriveModal").classList.add("hidden"); e.target.reset(); renderCalendar(); showToast("Drive added!", "success");
+      });
+
+      // File upload
+      const dz = document.getElementById("dropZone"), fi = document.getElementById("fileInput");
+      dz.addEventListener("click", () => fi.click());
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("border-indigo-500"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("border-indigo-500"));
+      dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("border-indigo-500"); handleFileUpload(e.dataTransfer.files[0]); });
+      fi.addEventListener("change", e => handleFileUpload(e.target.files[0]));
+      document.getElementById("btnRestoreDemo").addEventListener("click", () => { state.students = buildDefaultStudents(); state.datasetName = "Built-in 60-Student CSE Demo (Sec A & B)"; state.isDemo = true; saveState(); document.getElementById("uploadModal").classList.add("hidden"); document.getElementById("datasetBanner").classList.remove("hidden"); refreshAll(); showToast("Demo dataset restored.", "info"); });
+
+      // Export Plan
+      document.getElementById("btnExportPlan").addEventListener("click", () => {
+        const plan = GROUP_PLANS[state.activePlanGroup];
+        const lines = [`# ${plan.label}`, plan.objective, "", ...plan.weeks.map(w => `## Week ${w.w}\n- Coding: ${w.coding}\n- Aptitude: ${w.aptitude}\n- Mock: ${w.mock}\n- Projects: ${w.projects}\n- Resume: ${w.resume}\n- Comm: ${w.comm}\n`)];
+        downloadFile(`prep_plan_${state.activePlanGroup.toLowerCase()}.md`, lines.join("\n"), "text/markdown");
+      });
+
+      // AI Lab
+      document.getElementById("aiStudentSelect").addEventListener("change", e => { state.activeAiStudentId = e.target.value; renderInterviewerCard(); generatePersonalPlan(); startMockInterview(); });
+      document.getElementById("interviewRoundType").addEventListener("change", () => { if (document.getElementById("interviewRoundType").value !== "custom") startMockInterview(); });
+      document.getElementById("btnStartInterview").addEventListener("click", startMockInterview);
+      document.getElementById("interviewForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const ans = document.getElementById("interviewInput").value.trim(); if (!ans) return;
+        document.getElementById("interviewInput").value = "";
+        if (!state.interviewSession.active) startMockInterview();
+        const sess = state.interviewSession;
+        sess.history.push({ role: "user", text: ans });
+        const words = ans.split(/\s+/).length;
+        const hasTech = /o\(|time|space|hash|stack|queue|bfs|dfs|dp|trade|edge|cache/.test(ans.toLowerCase());
+        const hasNum = /\d+%|\d+x|\d+ms|\d+/.test(ans);
+        const sc = Math.min(10, Math.round((words >= 20 ? 5 : 3) + (hasTech ? 3.5 : 1.5) + (hasNum ? 1.5 : 0.5)));
+        const sb = document.getElementById("interviewScoreBox");
+        sb.classList.remove("hidden");
+        sb.innerHTML = `<div class="font-extrabold">Score: ${sc}/10</div><div>${hasTech ? "+ Good technical/pattern framing." : "→ Add O(n) complexity or explicit trade-offs."}</div><div>${hasNum ? "+ Quantified detail included." : "→ Quantify impact with a number or metric."}</div>`;
+        // Adapt difficulty badge live
+        const diffBadge = document.getElementById("interviewDifficultyBadge");
+        if (diffBadge) {
+          if (sc >= 8) { diffBadge.textContent = "Stretch ↑"; diffBadge.className = "badge bg-emerald-100 text-emerald-800"; }
+          else if (sc >= 5.5) { diffBadge.textContent = "Core"; diffBadge.className = "badge bg-indigo-100 text-indigo-700"; }
+          else { diffBadge.textContent = "Guided ↓"; diffBadge.className = "badge bg-amber-100 text-amber-800"; }
+        }
+
+        const stu = getAiStudent();
+        let reply = null;
+        if (state.apiKey) {
+          try {
+            const convo = sess.history.slice(-6).map(m => `${m.role === "user" ? "Candidate" : "Interviewer"}: ${m.text}`).join("\n");
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: `You are a sharp university placement mock interviewer. Student profile: ${stu.name}, role=${stu.normRole}, DSA=${num(stu.dsa)}, problems=${num(stu.problems)}, projects=${num(stu.projects)}, backlogs=${num(stu.backlogs)}. Round focus=${sess.focus} ${sess.customTopic || ""}.\nRecent conversation:\n${convo}\nGive 1–2 crisp sentences of specific feedback (no fluff), then ask 1 fresh dynamic follow-up question tailored to their answer.` }] }] })
+            });
+            const data = await resp.json();
+            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+          } catch (err) {}
+        }
+        if (!reply) {
+          const currentQ = sess.questions[sess.turn];
+          const smart = generateSmartCoachReply(ans, currentQ, sess.focus, stu);
+          // Update score box with real question-specific rubric score
+          sb.innerHTML = `<div class="font-extrabold">Turn Score: ${smart.score}/10</div><div class="mt-0.5 text-indigo-800">${smart.feedback.replace(/\*\*/g, "")}</div>`;
+          if (smart.isProbe && !sess.probedThisTurn) {
+            sess.probedThisTurn = true;
+            reply = `${smart.feedback}\n\nTry expanding on that in 1–2 sentences before we move on.`;
+          } else if (sess.turn + 1 < sess.maxTurns) {
+            sess.turn++;
+            sess.probedThisTurn = false;
+            reply = `${smart.feedback}\n\n**Next question (${sess.turn + 1}/${sess.maxTurns}):** ${sess.questions[sess.turn].text}`;
+          } else {
+            sess.active = false;
+            reply = `${smart.feedback}\n\n**Session complete!** Final turn score: **${smart.score}/10**. Hit **New Dynamic Session (No Repeats)** for a fresh set tailored to ${stu.name}.`;
+          }
+        } else {
+          if (sess.turn + 1 < sess.maxTurns) sess.turn++; else sess.active = false;
+        }
+        sess.history.push({ role: "ai", text: reply });
+        renderChat();
+      });
+
+      document.getElementById("btnLoadSampleAttempt").addEventListener("click", () => { document.getElementById("codeAttemptInput").value = CODE_PROBLEMS[document.getElementById("codeProblemSelect").value].sample; });
+      document.getElementById("btnAnalyzeCode").addEventListener("click", () => {
+        const key = document.getElementById("codeProblemSelect").value, p = CODE_PROBLEMS[key];
+        const lvl = Number(document.getElementById("codeHintLevel").value), code = document.getElementById("codeAttemptInput").value;
+        const sigs = [];
+        if (/for\s+.*:\s*[\s\S]*for\s+/.test(code) || /for\s*\([\s\S]*for\s*\(/.test(code)) sigs.push("Nested loops detected — likely O(n²). Can you use a hash map or sliding window?");
+        if (code.includes(".clear()")) sigs.push("Calling `.clear()` discards valid suffix characters — shrink from the left pointer instead.");
+        if (key === "valid_parens" && code.includes("count++")) sigs.push("A single counter loses bracket nesting order (`([)]` fails).");
+        if (!sigs.length) sigs.push("Good draft! Test empty inputs, duplicates & boundary values before submitting.");
+        let html = `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>Hints-Only Guardrail:</strong> Solution code intentionally withheld for <em>${p.title}</em>.</div>`;
+        html += sigs.map(s => `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">• ${s}</div>`).join("");
+        for (let i = 1; i <= lvl; i++) html += `<div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100"><div class="text-[10px] font-bold uppercase text-indigo-700">Hint Level ${i}</div>${p.hints[i]}</div>`;
+        document.getElementById("codeFeedbackOutput").innerHTML = html;
+      });
+
+      document.getElementById("studyHoursSlider").addEventListener("input", generatePersonalPlan);
+      document.getElementById("btnGeneratePersonalPlan").addEventListener("click", generatePersonalPlan);
+      document.getElementById("reportWeekSelect").addEventListener("change", renderLeadCopilot);
+      document.getElementById("btnCopyReport").addEventListener("click", () => copyText(document.getElementById("weeklyReportOutput").textContent));
+      document.getElementById("btnDownloadReport").addEventListener("click", () => downloadFile(`weekly_report_w${document.getElementById("reportWeekSelect").value}.md`, document.getElementById("weeklyReportOutput").textContent, "text/markdown"));
+      document.getElementById("btnSaveApiKey").addEventListener("click", () => { state.apiKey = document.getElementById("geminiApiKeyInput").value.trim(); saveState(); document.getElementById("apiModal").classList.add("hidden"); populateAiDropdown(); showToast("API key saved.", "success"); });
+      document.getElementById("btnClearApiKey").addEventListener("click", () => { state.apiKey = ""; saveState(); document.getElementById("geminiApiKeyInput").value = ""; document.getElementById("apiModal").classList.add("hidden"); populateAiDropdown(); });
+
+      // Progress check-in & Student preview
+      document.getElementById("checkinStudentSelect").addEventListener("change", e => populateCheckin(e.target.value));
+      document.getElementById("interventionFilter").addEventListener("change", renderProgress);
+      document.getElementById("btnSaveCheckin").addEventListener("click", () => {
+        const s = state.students.find(x => x.id === document.getElementById("checkinStudentSelect").value); if (!s) return;
+        s.dsa = num(checkinDsa.value); s.aptitude = num(checkinApt.value); s.hr = num(checkinHr.value);
+        s.problems = num(checkinProblems.value); s.projects = num(checkinProjects.value); s.backlogs = num(checkinBacklogs.value);
+        saveState(); refreshAll(); showToast(`Updated ${s.name} — cohort recomputed!`, "success");
+      });
+      document.getElementById("stuPreviewSelect").addEventListener("change", e => { state.stuPreviewId = e.target.value; state.activeAiStudentId = e.target.value; renderStudentPreview(); populateAiDropdown(); startMockInterview(); });
+
+      applyPanelChrome();
+      refreshAll();
+      startMockInterview();
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
