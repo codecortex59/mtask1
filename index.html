@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PlacePilot AI · CSE Placement Readiness Command Center</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%234f46e5%22/><text y=%22.9em%22 font-size=%2270%22 x=%2215%22 fill=%22white%22>P</text></svg>" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://js.puter.com/v2/"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -369,9 +371,15 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="aiStudentSelect" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white font-medium max-w-[260px]"></select>
-          <button id="btnOpenApiModal" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">
-            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Live API Key
-          </button>
+          <select id="puterModelSelect" title="Puter AI Model" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white font-medium">
+            <option value="">Puter Default (Recommended)</option>
+            <option value="gpt-6-luna">gpt-6-luna</option>
+            <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          </select>
+          <span id="puterStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[11px] font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Puter Live AI
+          </span>
         </div>
       </div>
 
@@ -402,13 +410,13 @@
             <span class="text-slate-500">Adaptive Level:</span>
             <span id="interviewDifficultyBadge" class="badge bg-indigo-100 text-indigo-700">Core</span>
           </div>
-          <button id="btnStartInterview" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">New Dynamic Session (No Repeats)</button>
+          <button id="btnStartInterview" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Start Live AI Interview</button>
           <div id="interviewScoreBox" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs space-y-1 text-indigo-900"></div>
         </div>
         <div class="card lg:col-span-2 flex flex-col h-[470px]">
           <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs font-bold">
             <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> AI Mock Interviewer</span>
-            <span id="interviewTurnBadge" class="badge bg-slate-100 text-slate-600">Question 1 of 4</span>
+            <span id="interviewTurnBadge" class="badge bg-slate-100 text-slate-600">Ready</span>
           </div>
           <div id="interviewChatLog" class="flex-1 overflow-y-auto slim-scroll p-4 space-y-3"></div>
           <form id="interviewForm" class="p-3 border-t border-slate-200 flex items-end gap-2 bg-slate-50">
@@ -429,12 +437,7 @@
             <span class="badge bg-amber-50 text-amber-800 border border-amber-200">Hints-Only Guardrail</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="codeProblemSelect" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
-              <option value="two_sum">Two Sum (Arrays / Hashing)</option>
-              <option value="valid_parens">Valid Parentheses (Stack)</option>
-              <option value="longest_sub">Longest Substring (Sliding Window)</option>
-              <option value="course_schedule">Course Schedule (Graph / Cycle)</option>
-            </select>
+            <input id="codeProblemInput" type="text" placeholder="Problem name (e.g., Two Sum, LRU Cache, or paste any LeetCode title)" value="Two Sum (Arrays / Hashing)" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white" />
             <select id="codeHintLevel" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
               <option value="1">Level 1 · Gentle Concept Nudge</option>
               <option value="2">Level 2 · Data Structure &amp; Pattern</option>
@@ -443,7 +446,7 @@
           </div>
           <div class="flex justify-between items-center text-[11px]">
             <span class="font-semibold text-slate-600">Your Draft Code or Approach</span>
-            <button id="btnLoadSampleAttempt" class="font-semibold text-indigo-600 hover:underline">Load sample buggy attempt</button>
+            <span class="text-slate-400">Powered live by Puter AI</span>
           </div>
           <textarea id="codeAttemptInput" rows="10" placeholder="Paste Python / JS / Java / C++ draft code or plain-English logic..." class="w-full font-mono text-xs rounded-xl p-3 bg-slate-900 text-slate-100 focus:outline-none"></textarea>
           <button id="btnAnalyzeCode" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Analyze &amp; Give Progressive Hint</button>
@@ -451,7 +454,7 @@
         <div class="card p-4 sm:p-5 space-y-3">
           <h3 class="text-sm font-bold text-slate-900">AI Hint &amp; Static Review</h3>
           <div id="codeFeedbackOutput" class="space-y-3 text-xs text-slate-700">
-            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500">Pick a problem, paste an attempt (or click <strong>Load sample buggy attempt</strong>), and run the analyzer to get targeted hints without spoiling the solution.</div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500">Enter any problem name, paste your draft code or logic, choose a hint level, and click <strong>Analyze &amp; Give Progressive Hint</strong> to get live Puter AI feedback with zero solution spoilers.</div>
           </div>
         </div>
       </div>
@@ -467,7 +470,7 @@
             <label class="text-[11px] font-semibold text-slate-600">Study Hours: <span id="studyHoursLabel" class="text-indigo-700">3 hrs/day</span></label>
             <input id="studyHoursSlider" type="range" min="1" max="5" step="0.5" value="3" class="w-full accent-indigo-600 mt-1" />
           </div>
-          <button id="btnGeneratePersonalPlan" class="py-2 px-3 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Generate Plan</button>
+          <button id="btnGeneratePersonalPlan" class="py-2 px-3 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Generate Live AI Plan</button>
         </div>
         <div id="personalPlanOutput" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
@@ -497,7 +500,8 @@
             </select>
           </div>
           <pre id="weeklyReportOutput" class="flex-1 whitespace-pre-wrap font-sans text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 max-h-[380px] overflow-y-auto slim-scroll"></pre>
-          <div class="flex justify-end gap-2">
+          <div class="flex flex-wrap justify-end gap-2">
+            <button id="btnGenerateAiReport" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 inline-flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Draft Live AI Report</button>
             <button id="btnCopyReport" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50 inline-flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy</button>
             <button id="btnDownloadReport" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> Download .md</button>
           </div>
@@ -893,13 +897,6 @@
       ]}
     };
 
-    const CODE_PROBLEMS = {
-      two_sum: { title: "Two Sum", sample: `def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(len(nums)): # could i == j?\n            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []`, hints: { 1: "As you scan `nums` once, remember each seen number so you can immediately check if `target - x` already appeared.", 2: "Store previously seen values and indices in a **hash map / dictionary** to drop from `O(n²)` to `O(n)` average time.", 3: "Check 3 edge cases: (1) reusing the exact same element (`i == j`), (2) duplicates like `[3, 3]` with `target = 6`, (3) insert *after* checking the complement." } },
-      valid_parens: { title: "Valid Parentheses", sample: `function isValid(s) {\n  let count = 0;\n  for (let ch of s) {\n    if (ch === '(' || ch === '{' || ch === '[') count++;\n    else count--;\n  }\n  return count === 0;\n}`, hints: { 1: "A single counter misses interleaved nesting like `([)]`. Track **which** bracket was opened most recently.", 2: "Use a **Stack (LIFO)** paired with a map from closing brackets to matching opening brackets.", 3: "Check: (1) starting with a closing bracket (popping an empty stack), (2) leftover unmatched opens at the end, (3) odd-length early exit." } },
-      longest_sub: { title: "Longest Substring Without Repeating Characters", sample: `def length_of_longest_substring(s):\n    seen = set()\n    best = 0\n    for ch in s:\n        if ch in seen:\n            seen.clear() # drops valid suffix!\n        seen.add(ch)\n        best = max(best, len(seen))\n    return best`, hints: { 1: "When you hit a duplicate, don't discard the whole window — only drop up through the *previous* occurrence.", 2: "Use a **Sliding Window** (`left`, `right`) + last-seen index **hash map**.", 3: "Check: (1) empty string `\"\"`, (2) never move `left` backward (`left = max(left, prev + 1)`), (3) dry-run `\"abba\"` and `\"dvdf\"`." } },
-      course_schedule: { title: "Course Schedule", sample: `def canFinish(numCourses, prerequisites):\n    pairs = set((a, b) for a, b in prerequisites)\n    for a, b in prerequisites:\n        if (b, a) in pairs:\n            return False\n    return True`, hints: { 1: "Checking direct reverse pairs misses cycles of length 3+. Model courses as a directed graph and detect **any directed cycle**.", 2: "Use **Kahn's BFS Topological Sort (in-degree)** or **3-state DFS** (`unvisited`, `visiting`, `visited`).", 3: "Check: (1) disconnected graph components, (2) back-edge vs diamond cross-edge, (3) duplicate prerequisite pairs." } }
-    };
-
     const STORE_KEY = "placepilot_nologin_v3";
     let state = {
       students: buildDefaultStudents(),
@@ -928,7 +925,7 @@
       activePanel: "admin",
       activeAiStudentId: "CSE-A03",
       stuPreviewId: "CSE-A01",
-      interviewSession: { turn: 0, maxTurns: 4, questions: [], history: [], active: false },
+      interviewSession: { turn: 0, maxTurns: 4, history: [], active: false, loading: false },
       apiKey: ""
     };
 
@@ -1262,7 +1259,7 @@
       document.getElementById("drawerAiBtn").addEventListener("click", () => {
         state.activeAiStudentId = s.id;
         document.getElementById("studentDrawer").classList.add("hidden");
-        switchTab("ai-lab"); switchAiView("interviewer"); startMockInterview();
+        switchTab("ai-lab"); switchAiView("interviewer"); resetInterviewReadyState();
       });
       document.getElementById("drawerStuBtn").addEventListener("click", () => {
         state.stuPreviewId = s.id;
@@ -1364,195 +1361,110 @@
       const s = getAiStudent(); if (!s) return;
       document.getElementById("interviewerStudentCard").innerHTML = `<div class="flex justify-between"><strong>${esc(s.name)}</strong>${gapBadge(s.primaryGap)}</div><div class="text-slate-500">${esc(s.id)} · ${esc(s.normRole)}</div><div class="pt-1">DSA: <strong>${num(s.dsa)}</strong> · Apt: <strong>${num(s.aptitude)}</strong> · HR: <strong>${isValidNum(s.hr) ? s.hr : "—"}</strong></div>`;
     }
-    const usedInterviewQIds = new Set();
-
-    function buildDynamicQuestionPool(s, focus, customTopic) {
-      const nextDrive = state.drives.find(d => isEligibleForDrive(s, d).eligible || isEligibleForDrive(s, d).almost);
-      const driveRef = nextDrive ? `${nextDrive.company} (${nextDrive.track}, Week ${nextDrive.week})` : `upcoming ${s.normRole} drives`;
-
-      if (focus === "custom" && customTopic) {
-        return [
-          { id: `c1_${customTopic}`, diff: 1, text: `Let's run a live ${customTopic} deep-dive tailored to ${driveRef}. In 3–4 sentences, explain the core concept behind **${customTopic}** as if teaching a teammate.` },
-          { id: `c2_${customTopic}`, diff: 2, text: `What is the single biggest real-world failure mode or performance bottleneck engineers hit with **${customTopic}**, and how would you detect or debug it?` },
-          { id: `c3_${customTopic}`, diff: 2, text: `Design a small production scenario where you would choose **${customTopic}** — and name one alternative you would *reject* along with the trade-off.` },
-          { id: `c4_${customTopic}`, diff: 3, text: `If a senior interviewer pushed back on your **${customTopic}** approach at 10× scale, how would you defend or modify it?` }
-        ];
-      }
-
-      const pool = [];
-      // Profile-injected special probes
-      if (num(s.backlogs) > 0) {
-        pool.push({ id: `prof_bl_${s.id}`, focus: "hr", diff: 2, text: `Looking at your profile, you have ${s.backlogs} active backlog(s) alongside DSA ${num(s.dsa)}/100. How would you explain this honestly in a ${driveRef} interview and prove you're ready to clear them before joining?` });
-      }
-      if (num(s.attendance) < state.criteria.attendance && isValidNum(s.attendance)) {
-        pool.push({ id: `prof_att_${s.id}`, focus: "hr", diff: 2, text: `Your attendance is currently ${s.attendance}% (below the ${state.criteria.attendance}% drive cutoff). If a recruiter asks about consistency and reliability, how do you frame your turnaround?` });
-      }
-      if (num(s.problems) >= 300 && num(s.dsa) < 45) {
-        pool.push({ id: `prof_paradox_${s.id}`, focus: "dsa", diff: 2, text: `You've logged ${num(s.problems)} coding problems, yet your mock DSA score is ${num(s.dsa)}/100. Walk me through a medium problem from scratch *without* peeking at editorials — how do you spot the optimal pattern?` });
-      }
-      if (num(s.projects) < 2) {
-        pool.push({ id: `prof_proj_${s.id}`, focus: "project", diff: 1, text: `With ${num(s.projects)} project(s) and ${num(s.github)} GitHub commits right now, pitch one high-impact project you could ship before ${driveRef} — what problem, stack, and measurable metric will make a recruiter click your repo?` });
-      }
-
-      // Rich DSA Bank (Easy → Hard)
-      const dsaBank = [
-        { id: "dsa_twosum", diff: 1, text: `Warm-up for ${driveRef}: Given an unsorted array and target sum, explain how to find two indices better than O(n²). Include exact time and space complexity.` },
-        { id: "dsa_win", diff: 1, text: "How do you identify when a problem calls for a Sliding Window instead of nested loops? Walk through one concrete string or subarray example." },
-        { id: "dsa_bs", diff: 2, text: "Beyond finding a value in a sorted array, give an example of 'Binary Search on the Answer' and explain what monotonic property makes it work." },
-        { id: "dsa_paren", diff: 1, text: "Why does a simple integer counter fail for Valid Parentheses like `([)]`? What data structure fixes it and what edge cases do you test first?" },
-        { id: "dsa_bfs_dfs", diff: 2, text: "You need the shortest path in an unweighted grid versus listing all connected islands. Which traversal (BFS vs DFS) do you pick for each, and why?" },
-        { id: "dsa_cycle", diff: 2, text: "How do you detect a cycle in a directed graph (like Course Schedule)? Clarify the difference between 'currently visiting' and 'already visited'." },
-        { id: "dsa_heap", diff: 2, text: "Suppose you must continuously report the top K most frequent items from a live stream. Why is a Min-Heap of size K better than sorting every time?" },
-        { id: "dsa_dp", diff: 3, text: "Take any recursive problem that hits Time Limit Exceeded (e.g., Coin Change or House Robber). Walk through your exact 3 steps from brute recursion to bottom-up DP and space optimization." },
-        { id: "dsa_lru", diff: 3, text: "Design an LRU Cache with O(1) `get` and `put`. Which two data structures do you combine, and what pointer edge case trips most candidates?" }
-      ];
-
-      // Rich Role-Aware Project / System Bank
-      const projBank = [
-        { id: "proj_deep", diff: 1, text: `Walk me through your strongest project (${num(s.projects)} total, ${num(s.github)} GitHub commits): what problem did it solve, what stack did you pick, and one number that proves it worked?` },
-        { id: "proj_scale", diff: 2, text: "Imagine traffic on your flagship project jumps 10× overnight. Which exact layer bottlenecks first (DB, API, frontend bundle, or external call), and how do you fix it?" },
-        { id: "proj_bug", diff: 2, text: "Describe the gnarliest bug you debugged in a project. How did you isolate the root cause instead of guessing, and what test prevented a regression?" },
-        { id: "proj_db", diff: 2, text: "Explain a slow SQL/database query problem (like N+1 queries or missing indexes) and how you would diagnose it using `EXPLAIN` or query profiling." },
-        { id: "proj_api", diff: 2, text: "How do you design a resilient REST API endpoint (rate limiting, validation, retries, and idempotency) for a user-facing feature?" },
-        { id: "proj_sec", diff: 3, text: "If an interviewer asks you to secure authentication and user data in your web app before production launch, what are the top 3 controls you ship on day one?" }
-      ];
-      if (s.normRole.includes("AI")) {
-        projBank.push(
-          { id: "proj_rag", diff: 2, text: "Since you're targeting AI / Full-Stack: how do you evaluate whether a RAG pipeline is hallucinating, and what lever (chunking, retrieval k, reranking, or prompt grounding) do you tune first?" },
-          { id: "proj_lat", diff: 3, text: "Your AI app makes an LLM call that takes 4 seconds per request. How do you improve perceived latency and control API cost at scale?" }
-        );
-      }
-
-      // Rich HR / Behavioral Bank
-      const hrBank = [
-        { id: "hr_conflict", diff: 1, text: `Targeting ${s.normRole}: tell me about a disagreement in a team project using STAR (Situation, Task, Action, Result) — focus on what *you* specifically did.` },
-        { id: "hr_fail", diff: 2, text: "Tell me about a time you underestimated a deadline or broke a build right before a demo. What process changed afterward?" },
-        { id: "hr_why", diff: 1, text: `Why ${driveRef} specifically, and what's one concrete proof point from your resume that makes you low-risk to hire?` },
-        { id: "hr_offers", diff: 2, text: "Suppose you get a Week 2 Service offer but really want a Week 6 Product drive. How do you handle communication professionally without burning bridges?" },
-        { id: "hr_ambig", diff: 2, text: "Describe a time you were handed an ambiguous requirement with no clear spec. How did you break it down and unblock yourself?" },
-        { id: "hr_learn", diff: 3, text: "Tell me about a technical concept you learned completely on your own in under a week to ship something. How did you verify you actually understood it?" }
-      ];
-
-      if (focus === "hr") pool.push(...hrBank);
-      else if (focus === "project") pool.push(...projBank);
-      else pool.push(...dsaBank);
-
-      // Prefer questions NOT asked yet across restarts
-      let fresh = pool.filter(q => !usedInterviewQIds.has(q.id));
-      if (fresh.length < 4) {
-        pool.forEach(q => usedInterviewQIds.delete(q.id));
-        fresh = pool;
-      }
-
-      // Shuffle fresh pool while keeping profile-specific questions near top
-      const profileQs = fresh.filter(q => q.id.startsWith("prof_"));
-      const generalQs = fresh.filter(q => !q.id.startsWith("prof_")).sort(() => Math.random() - 0.5);
-      return [...profileQs, ...generalQs].slice(0, 4);
+    // ==================== PUTER.JS LIVE AI ENGINE (ZERO PREDEFINED QUESTIONS/REPLIES) ====================
+    function extractPuterText(resp) {
+      if (typeof resp === "string") return resp.trim();
+      const c = resp?.message?.content;
+      if (typeof c === "string") return c.trim();
+      if (Array.isArray(c)) return c.map(p => (typeof p === "string" ? p : p?.text || "")).join("").trim();
+      if (typeof resp?.text === "string") return resp.text.trim();
+      return "";
     }
 
-    function buildSmartFollowUp(answer, focus, score) {
-      const low = answer.toLowerCase();
-      const words = answer.trim().split(/\s+/).filter(Boolean).length;
-      if (words < 16) return "That's a bit brief — can you walk me through one concrete step, example, or edge case before we move on?";
-      if (focus === "dsa") {
-        if (!/o\(|time|space|complex|linear|log|constant/.test(low)) return "Before the next question: what is the exact **Time and Space complexity** (Big-O) of your approach?";
-        if (/hash|dict|map|set/.test(low)) return "Good pick using hashing. Quick probe: what happens to your worst-case memory if every element is unique, and how would you adapt if the input is *already sorted*?";
-        if (/bfs|dfs|graph|tree/.test(low)) return "Follow-up: how do you avoid infinite loops or revisiting nodes if the graph contains a cycle?";
-        if (/dp|memo|cache|tabul/.test(low)) return "Quick probe: can you define your DP state clearly and explain if space can be reduced from O(n) to O(1)?";
-      }
-      if (focus === "project" || focus === "custom") {
-        if (!/\d+%?|ms|sec|users|req|gb|mb|x/.test(low)) return "Quick follow-up: can you attach **one measurable metric** (latency, accuracy, users, or time saved) to back that claim?";
-        if (/sql|db|database|query|index/.test(low)) return "Follow-up: what happens to write throughput when you add too many indexes to that table?";
-        if (/rag|llm|ai|prompt|model/.test(low)) return "Follow-up: how would you build a small automated evaluation set to catch regressions when you tweak the prompt or chunk size?";
-      }
-      if (focus === "hr" && !/result|outcome|learned|impact|improved|reduced|%|\d/.test(low)) {
-        return "You set up the context well — what was the **measurable Result (R in STAR)** and one thing you'd do differently today?";
-      }
-      return null;
+    function setPuterStatus(label, tone = "emerald") {
+      const b = document.getElementById("puterStatusBadge");
+      if (!b) return;
+      const styles = {
+        emerald: ["bg-emerald-50 text-emerald-700 border-emerald-200", "bg-emerald-500"],
+        amber: ["bg-amber-50 text-amber-800 border-amber-200", "bg-amber-500 animate-pulse"],
+        rose: ["bg-rose-50 text-rose-700 border-rose-200", "bg-rose-500"]
+      }[tone] || ["bg-slate-50 text-slate-700 border-slate-200", "bg-slate-500"];
+      b.className = `inline-flex items-center gap-1.5 px-2.5 py-2 text-[11px] font-semibold rounded-lg border ${styles[0]}`;
+      b.innerHTML = `<span class="w-2 h-2 rounded-full ${styles[1]}"></span> ${esc(label)}`;
     }
 
-    function generateSmartCoachReply(answer, currentQ, focus, student) {
-      const raw = answer.trim();
-      const low = raw.toLowerCase();
-      const words = raw.split(/\s+/).filter(Boolean).length;
-      const qid = currentQ?.id || "";
-
-      // A. Detect "stuck / idk / hint / skip"
-      if (/^(idk|i don'?t know|no idea|not sure|skip|help|hint|pass|can'?t)/i.test(raw) || low.includes("don't know") || low.includes("dont know")) {
-        const hintMap = {
-          dsa_twosum: "No problem — start with the simplest idea first: for each number `x`, you need `target - x`. How could you remember numbers you've *already* passed so checking takes O(1) instead of scanning the array again?",
-          dsa_win: "Think of two fingers (`left` and `right`) sliding over the string/array. Whenever the window breaks a rule (like a duplicate char), advance `left` just enough to make it valid again.",
-          dsa_bs: "Whenever a yes/no condition flips from `false → true` smoothly as a number grows (like minimum shipping capacity), you can binary search that answer range.",
-          dsa_paren: "Try tracing `([)]` out loud: the last bracket you opened must be the *first* one you close. Which LIFO structure naturally models that?",
-          dsa_bfs_dfs: "Imagine ripples in a pond expanding level by level — that guarantees the shortest unweighted path. Which traversal goes level by level using a Queue?",
-          dsa_cycle: "Picture walking a maze holding chalk: if you step onto a node that's still on your *current* path (not an old finished path), you just found a cycle.",
-          dsa_lru: "You need two fast operations together: O(1) lookup by key AND O(1) moving an item to the front/back when accessed. Think Hash Map + Linked List.",
-          dsa_dp: "Start with: (1) write the brute-force recursive choice, (2) notice which parameters repeat and cache them in a dict/array, (3) fill that array iteratively.",
-          hr_conflict: "Use **S-T-A-R**: 1 line for the Situation, what *you* were responsible for, the exact Action you took to de-escalate, and the final Result.",
-          proj_deep: "Keep it tight in 3 beats: **Problem** (who cared), **Your Architecture** (2–3 core components), and **1 Outcome** (latency, users, or accuracy)."
-        };
-        const nudge = hintMap[qid] || "Totally fine to pause! Break it down into: **(1)** the simplest naive approach, **(2)** what breaks or feels slow about it, and **(3)** one idea to improve it.";
-        return { score: 3, isProbe: true, feedback: `Fair point — let's unblock it together. ${nudge}\n\nGive it a quick try in 1–2 sentences!` };
+    async function callPuterAI(promptOrMessages, opts = {}) {
+      if (typeof puter === "undefined" || !puter?.ai?.chat) {
+        setPuterStatus("Puter unavailable", "rose");
+        throw new Error("Puter.js could not load. Make sure you're online and opening this page over HTTP/HTTPS (GitHub Pages, Netlify, Vercel, or localhost — not file://).");
       }
-
-      // B. Detect greetings / tiny non-answers
-      if (words <= 3 && /^(hi|hello|hey|ok|okay|yes|no|sure|good|fine|nice|test)\b/i.test(raw)) {
-        return { score: 2, isProbe: true, feedback: `I'm ready when you are, **${student.name}**! Try answering the question in 2–4 concrete sentences so I can give you real feedback on your reasoning.` };
+      const chosenModel = document.getElementById("puterModelSelect")?.value || "";
+      const options = { normalize: true, ...opts };
+      if (chosenModel && !options.model) options.model = chosenModel;
+      setPuterStatus("Thinking...", "amber");
+      try {
+        const resp = await puter.ai.chat(promptOrMessages, options);
+        const text = extractPuterText(resp);
+        if (!text) throw new Error("Puter AI returned an empty response. Please try again.");
+        setPuterStatus("Puter Live AI", "emerald");
+        return text;
+      } catch (err) {
+        setPuterStatus("Puter Error", "rose");
+        throw new Error(err?.message || (typeof err === "string" ? err : "Puter AI request failed. Sign in to Puter when prompted or retry."));
       }
-
-      // C. Question-specific technical & content checks
-      const hits = [];
-      const misses = [];
-      if (qid === "dsa_twosum") {
-        if (/hash|dict|map/.test(low)) hits.push("using a hash map for O(1) complement lookup");
-        else misses.push("mentioning a hash map (`value -> index`) instead of nested loops");
-        if (/o\(n\)|linear/.test(low)) hits.push("identifying O(n) complexity");
-        else misses.push("stating exact time **O(n)** and space **O(n)**");
-        if (/after|before|same index|i != j|duplicate/.test(low)) hits.push("checking duplicates / same-index edge case");
-        else misses.push("checking for `target - x` *before* inserting the current element so you don't reuse the same index");
-      } else if (qid === "dsa_bfs_dfs") {
-        if (/bfs|breadth|queue/.test(low)) hits.push("picking BFS for shortest unweighted path");
-        else misses.push("explicitly tying **BFS + Queue** to shortest unweighted path");
-        if (/dfs|depth|stack|recurs/.test(low)) hits.push("using DFS for exploring connected components");
-        else misses.push("explaining why **DFS** works cleanly for flood-fill / islands");
-      } else if (qid === "dsa_cycle") {
-        if (/kahn|in-?degree|topo/.test(low)) hits.push("Kahn's BFS topological sort");
-        if (/3-?state|visiting|visited|color|gray|stack/.test(low)) hits.push("distinguishing 'currently visiting' from 'fully visited'");
-        if (!hits.length) misses.push("separating nodes on the **active recursion stack** from already-finished nodes (or using Kahn's in-degree queue)");
-      } else if (qid === "dsa_lru") {
-        if (/hash|map|dict/.test(low) && /linked|doubl/.test(low)) hits.push("pairing a Hash Map with a Doubly Linked List");
-        else misses.push("combining a **Hash Map** (O(1) lookup) with a **Doubly Linked List** (O(1) eviction/move-to-head)");
-      } else if (focus === "hr") {
-        if (/\bi\b/.test(low)) hits.push("using clear personal ownership ('I')");
-        else misses.push("clarifying what **you** specifically did (avoid only saying 'we')");
-        if (/result|outcome|impact|fixed|improved|reduced|shipped|finished|learned|\d/.test(low)) hits.push("closing with a concrete outcome/learning");
-        else misses.push("adding a measurable **Result** (what changed or what metric improved)");
-      } else if (focus === "project" || focus === "custom") {
-        if (/api|db|sql|database|cache|redis|react|python|node|rag|llm|index|queue/.test(low)) hits.push("naming concrete architecture components");
-        else misses.push("naming the specific tech layer or component involved");
-        if (/\d+%?|ms|sec|users|req|gb|mb|x|faster|slower|accuracy/.test(low)) hits.push("backing claims with a metric");
-        else misses.push("attaching **one concrete metric** (e.g., latency ms, accuracy %, or users)");
-      } else {
-        if (/o\(|time|space|complex/.test(low)) hits.push("analyzing time/space complexity");
-        else misses.push("calling out explicit **Time & Space Big-O**");
-        if (/edge|empty|null|duplicate|overflow|negative|base case/.test(low)) hits.push("thinking about edge cases");
-        else misses.push("mentioning 1–2 edge cases you'd test");
-      }
-
-      const rawScore = 4 + hits.length * 2 + (words >= 28 ? 2 : words >= 15 ? 1 : 0) - Math.max(0, misses.length - 1);
-      const score = Math.max(2, Math.min(10, Math.round(rawScore)));
-
-      const praises = hits.length
-        ? [`Nice work ${hits.join(" and ")}.`, `Strong catch on ${hits.join(" + ")}.`, `Solid reasoning — you nailed ${hits.join(" and ")}.`][words % 3]
-        : `You're thinking in the right direction.`;
-      const critique = misses.length
-        ? `What an interviewer would push for next: **${misses[0]}**.`
-        : `That hits every key signal interviewers look for on this question.`;
-
-      return { score, isProbe: misses.length > 0 && words < 60, feedback: `${praises} ${critique}` };
     }
 
-    function startMockInterview() {
+    function fmtAiMarkdown(txt) {
+      return esc(txt)
+        .replace(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g, '<pre class="mt-1.5 mb-1.5 p-2.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto">$1</pre>')
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*\n]+)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200/80 text-slate-900 font-mono text-[11px]">$1</code>')
+        .replace(/\n/g, "<br/>");
+    }
+
+    function resetInterviewReadyState() {
+      const s = getAiStudent();
+      const mode = document.getElementById("interviewRoundType")?.value || "auto";
+      const customTopic = (document.getElementById("interviewCustomTopic")?.value || "").trim();
+      const focus = (mode === "custom" && customTopic)
+        ? "custom"
+        : mode === "auto"
+          ? (s?.primaryGap === "Communication" ? "hr" : s?.primaryGap === "Portfolio" ? "project" : "dsa")
+          : mode;
+      const startDiff = s ? (num(s.dsa) >= 75 ? "Stretch" : num(s.dsa) >= 55 ? "Core" : "Warm-up") : "Core";
+      const diffBadge = document.getElementById("interviewDifficultyBadge");
+      if (diffBadge) { diffBadge.textContent = startDiff; diffBadge.className = "badge bg-indigo-100 text-indigo-700"; }
+
+      state.interviewSession = {
+        turn: 0,
+        maxTurns: 4,
+        focus,
+        customTopic,
+        active: false,
+        loading: false,
+        history: s ? [{
+          role: "ai",
+          text: `Ready for a **100% live AI mock interview** for **${s.name}** (${s.normRole} · ${focus === "custom" ? customTopic : focus.toUpperCase()}).\n\nThere are no predefined questions or canned replies. Click **Start Live AI Interview** to generate Question 1 dynamically via Puter AI (first time will prompt a quick Puter sign-in).`
+        }] : []
+      };
+      document.getElementById("interviewScoreBox")?.classList.add("hidden");
+      renderChat();
+    }
+
+    function buildInterviewerSystemPrompt(s, focus, customTopic) {
+      return `You are a sharp, warm, realistic university placement mock interviewer.
+Student profile:
+- Name: ${s.name}
+- Section: ${s.section}
+- Target Role: ${s.normRole}
+- Primary Gap: ${s.primaryGap || "None"}
+- CGPA: ${s.cgpa}, Attendance: ${s.attendance}%
+- Coding Problems Solved: ${num(s.problems)}, DSA Score: ${num(s.dsa)}/100, Aptitude: ${num(s.aptitude)}/100, Mock HR: ${isValidNum(s.hr) ? s.hr : "N/A"}/100
+- Projects: ${num(s.projects)}, GitHub Commits: ${num(s.github)}, Active Backlogs: ${num(s.backlogs)}
+- Interview Focus: ${focus === "custom" ? "Custom Topic: " + customTopic : focus.toUpperCase()}
+
+Strict rules:
+1. Be genuinely conversational. If the student says "hi", "how are you", "nice", "really", "thanks", or any small talk, respond warmly and naturally like a human interviewer — do NOT grade small talk and do NOT move to a new question. Gently nudge them back to the current question.
+2. If the student asks for a hint or says "idk"/"stuck", give one concise conceptual hint (never the full answer) and let them retry. Do NOT emit a [SCORE] tag for hints or small talk.
+3. Only when the student gives an actual attempt at the question:
+   - Give 1–3 crisp sentences of honest, specific feedback tailored to what they actually wrote.
+   - Include a score marker at the very end on its own line in this exact format: [SCORE: X/10] (where X is an integer from 1 to 10).
+   - Then ask either 1 sharp probing follow-up OR the next fresh, original interview question tailored to their profile and prior answers.
+4. Keep every reply concise, direct, and easy to read in a chat bubble.`;
+    }
+
+    async function startMockInterview() {
       const s = getAiStudent(); if (!s) return;
       const mode = document.getElementById("interviewRoundType").value;
       const customTopic = (document.getElementById("interviewCustomTopic")?.value || "").trim();
@@ -1561,56 +1473,110 @@
         : mode === "auto"
           ? (s.primaryGap === "Communication" ? "hr" : s.primaryGap === "Portfolio" ? "project" : "dsa")
           : mode;
-
-      const qs = buildDynamicQuestionPool(s, focus, customTopic);
-      qs.forEach(q => usedInterviewQIds.add(q.id));
-
       const startDiff = num(s.dsa) >= 75 ? "Stretch" : num(s.dsa) >= 55 ? "Core" : "Warm-up";
       const diffBadge = document.getElementById("interviewDifficultyBadge");
-      if (diffBadge) diffBadge.textContent = startDiff;
+      if (diffBadge) { diffBadge.textContent = startDiff; diffBadge.className = "badge bg-indigo-100 text-indigo-700"; }
 
-      const opener = `Dynamic session loaded for **${s.name}** (${s.normRole} · ${focus === "custom" ? `Custom: ${customTopic}` : focus.toUpperCase()} · ${startDiff} level).
-
-${qs[0].text}`;
       state.interviewSession = {
         turn: 0,
-        maxTurns: qs.length,
+        maxTurns: 4,
         focus,
         customTopic,
-        questions: qs,
         active: true,
-        probedThisTurn: false,
-        history: [{ role: "ai", text: opener }]
+        loading: true,
+        history: []
       };
-      document.getElementById("interviewScoreBox").classList.add("hidden");
+      document.getElementById("interviewScoreBox")?.classList.add("hidden");
       renderChat();
+
+      try {
+        const messages = [
+          { role: "system", content: buildInterviewerSystemPrompt(s, focus, customTopic) },
+          { role: "user", content: `Start a brand-new mock interview session at the ${startDiff} difficulty level. Greet ${s.name} briefly in 1 sentence and ask 1 original, sharp opening question tailored to their profile (${s.normRole}, focus: ${focus === "custom" ? customTopic : focus}). Do NOT include a [SCORE] tag.` }
+        ];
+        const opener = await callPuterAI(messages);
+        state.interviewSession.history.push({ role: "ai", text: opener });
+        state.interviewSession.turn = 1;
+      } catch (err) {
+        state.interviewSession.active = false;
+        state.interviewSession.history.push({
+          role: "ai",
+          text: `**Could not reach Puter AI.** ${err.message}\n\nMake sure this page is opened over HTTP/HTTPS (e.g., GitHub Pages, Netlify, Vercel, or localhost) and allow the Puter sign-in popup, then click **Start Live AI Interview** again.`
+        });
+      } finally {
+        state.interviewSession.loading = false;
+        renderChat();
+      }
     }
+
     function renderChat() {
       const sess = state.interviewSession;
-      document.getElementById("interviewTurnBadge").textContent = sess.active ? `Question ${Math.min(sess.turn + 1, sess.maxTurns)} of ${sess.maxTurns}` : "Session Complete";
+      const badge = document.getElementById("interviewTurnBadge");
+      if (badge) {
+        badge.textContent = sess.loading
+          ? "AI Thinking..."
+          : sess.active
+            ? `Live Turn ${sess.turn || 1}`
+            : "Ready";
+      }
       const log = document.getElementById("interviewChatLog");
-      const fmtMsg = txt => esc(txt)
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200/80 text-slate-900 font-mono text-[11px]">$1</code>')
-        .replace(/\n/g, "<br/>");
-      log.innerHTML = sess.history.map(m => `<div class="flex ${m.role === "user" ? "justify-end" : "justify-start"}"><div class="max-w-[88%] px-3.5 py-2.5 text-xs leading-relaxed ${m.role === "user" ? "chat-user" : "chat-ai"}">${fmtMsg(m.text)}</div></div>`).join("");
+      if (!log) return;
+      const items = sess.history.map(m =>
+        `<div class="flex ${m.role === "user" ? "justify-end" : "justify-start"}"><div class="max-w-[88%] px-3.5 py-2.5 text-xs leading-relaxed ${m.role === "user" ? "chat-user" : "chat-ai"}">${fmtAiMarkdown(m.text)}</div></div>`
+      );
+      if (sess.loading) {
+        items.push(`<div class="flex justify-start"><div class="px-3.5 py-2.5 text-xs chat-ai text-slate-500 italic flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span> Generating live response via Puter AI...</div></div>`);
+      }
+      log.innerHTML = items.join("");
       log.scrollTop = log.scrollHeight;
     }
-    function generatePersonalPlan() {
+
+    function resetPersonalPlanReadyState() {
+      const hrs = Number(document.getElementById("studyHoursSlider")?.value || 3);
+      const lbl = document.getElementById("studyHoursLabel");
+      if (lbl) lbl.textContent = `${hrs} hrs/day`;
+      const out = document.getElementById("personalPlanOutput");
+      if (!out) return;
+      const s = getAiStudent();
+      out.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 card p-5 bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-3">
+        <div>Click <strong>Generate Live AI Plan</strong> to build a custom ${hrs} hrs/day study plan for <strong>${esc(s?.name || "this student")}</strong> powered live by Puter AI (no static templates).</div>
+      </div>`;
+    }
+
+    async function generatePersonalPlan() {
       const s = getAiStudent(); if (!s) return;
       const hrs = Number(document.getElementById("studyHoursSlider").value);
       document.getElementById("studyHoursLabel").textContent = `${hrs} hrs/day`;
-      const tm = Math.round(hrs * 60);
-      const w = { coding: s.gaps.includes("Coding") ? 40 : 25, apt: s.gaps.includes("Aptitude") ? 25 : 15, proj: s.gaps.includes("Portfolio") ? 30 : 15, comm: s.gaps.includes("Communication") ? 25 : 15 };
-      const sum = w.coding + w.apt + w.proj + w.comm;
-      const cards = [
-        ["Coding & DSA", Math.round(w.coding / sum * tm), s.gaps.includes("Coding") ? `Priority #1: lift DSA ${num(s.dsa)} → 65+` : "Maintain 1 timed medium/day"],
-        ["Aptitude & OA", Math.round(w.apt / sum * tm), s.gaps.includes("Aptitude") ? `Lift Apt ${num(s.aptitude)} → 65+ (timed sets)` : "20-min quant warm-up"],
-        ["Projects & GitHub", Math.round(w.proj / sum * tm), s.gaps.includes("Portfolio") ? `Ship deployed app #${num(s.projects) + 1}` : "Commits & README polish"],
-        ["Mock HR & Comm", Math.round(w.comm / sum * tm), s.gaps.includes("Communication") ? `Lift HR ${isValidNum(s.hr) ? s.hr : "—"} → 70+ (STAR)` : "1 recorded answer"]
-      ];
-      document.getElementById("personalPlanOutput").innerHTML = cards.map(([t, m, note]) => `<div class="card p-4 border-t-4 border-t-indigo-500 space-y-1.5"><div class="flex justify-between"><h4 class="text-xs font-bold">${t}</h4><span class="badge bg-indigo-50 text-indigo-700">${m} min/day</span></div><p class="text-xs text-slate-600">${note}</p></div>`).join("");
+      const out = document.getElementById("personalPlanOutput");
+      out.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 card p-5 text-xs text-slate-600 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span> Asking Puter AI to build a custom ${hrs} hrs/day plan for ${esc(s.name)}...</div>`;
+      try {
+        const tm = Math.round(hrs * 60);
+        const prompt = `Create a personalized daily placement-prep plan totaling EXACTLY ${tm} minutes/day for this CSE student:
+Name: ${s.name}, Role: ${s.normRole}, Primary Gap: ${s.primaryGap || "None"}, All Gaps: ${(s.gaps || []).join(", ") || "None"}
+Metrics: CGPA=${s.cgpa}, Attendance=${s.attendance}%, Problems=${num(s.problems)}, DSA=${num(s.dsa)}/100, Aptitude=${num(s.aptitude)}/100, MockHR=${isValidNum(s.hr) ? s.hr : "N/A"}/100, Projects=${num(s.projects)}, GitHub=${num(s.github)}, Backlogs=${num(s.backlogs)}.
+Return ONLY a valid JSON array of 4 objects (no markdown fences, no extra prose) with this exact schema:
+[{"pillar":"Short Title","minutes":60,"focus":"1 crisp sentence tailored to their metrics","tasks":["concrete action 1","concrete action 2"]}]`;
+        const raw = await callPuterAI(prompt);
+        const jsonMatch = raw.match(/\[[\s\S]*\]/);
+        const cards = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+        if (Array.isArray(cards) && cards.length) {
+          out.innerHTML = cards.slice(0, 4).map(c => `
+            <div class="card p-4 border-t-4 border-t-indigo-500 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-xs font-bold text-slate-900">${esc(c.pillar || "Focus")}</h4>
+                <span class="badge bg-indigo-50 text-indigo-700 shrink-0">${esc(String(c.minutes || Math.round(tm / 4)))} min/day</span>
+              </div>
+              <p class="text-xs text-slate-600">${esc(c.focus || "")}</p>
+              ${Array.isArray(c.tasks) && c.tasks.length ? `<ul class="text-[11px] text-slate-700 list-disc pl-4 space-y-0.5">${c.tasks.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+            </div>`).join("");
+        } else {
+          out.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 card p-4 text-xs leading-relaxed text-slate-800">${fmtAiMarkdown(raw)}</div>`;
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 card p-4 bg-rose-50 border border-rose-200 text-xs text-rose-800"><strong>Could not generate plan via Puter AI:</strong> ${esc(err.message)}</div>`;
+      }
     }
+
     function renderLeadCopilot() {
       const { enriched, anomalies } = analyzeCohort();
       const flagged = enriched.filter(s => s.tier >= 2).sort((a, b) => b.riskScore - a.riskScore);
@@ -1829,7 +1795,7 @@ ${qs[0].text}`;
         }
         populateAiDropdown();
         if (state.activePanel === "admin") renderLeadCopilot();
-        generatePersonalPlan();
+        resetPersonalPlanReadyState();
         if (!state.interviewSession.active) startMockInterview();
       }
       if (tab === "progress") renderProgress();
@@ -1895,7 +1861,6 @@ ${qs[0].text}`;
         .forEach(([b, bg, m]) => { document.getElementById(b).addEventListener("click", () => document.getElementById(m).classList.add("hidden")); document.getElementById(bg).addEventListener("click", () => document.getElementById(m).classList.add("hidden")); });
       document.getElementById("btnOpenAddDrive").addEventListener("click", () => document.getElementById("addDriveModal").classList.remove("hidden"));
       document.getElementById("btnOpenUpload").addEventListener("click", () => document.getElementById("uploadModal").classList.remove("hidden"));
-      document.getElementById("btnOpenApiModal").addEventListener("click", () => { document.getElementById("geminiApiKeyInput").value = state.apiKey || ""; document.getElementById("apiModal").classList.remove("hidden"); });
       document.getElementById("btnOpenCriteria").addEventListener("click", () => {
         const c = state.criteria;
         ["Cgpa", "Att", "Probs", "Dsa", "Apt", "Hr", "Proj", "Github"].forEach((lbl, i) => {
@@ -1933,90 +1898,144 @@ ${qs[0].text}`;
         downloadFile(`prep_plan_${state.activePlanGroup.toLowerCase()}.md`, lines.join("\n"), "text/markdown");
       });
 
-      // AI Lab
-      document.getElementById("aiStudentSelect").addEventListener("change", e => { state.activeAiStudentId = e.target.value; renderInterviewerCard(); generatePersonalPlan(); startMockInterview(); });
-      document.getElementById("interviewRoundType").addEventListener("change", () => { if (document.getElementById("interviewRoundType").value !== "custom") startMockInterview(); });
+      // AI Lab (100% Dynamic Puter.js AI)
+      document.getElementById("aiStudentSelect").addEventListener("change", e => {
+        state.activeAiStudentId = e.target.value;
+        renderInterviewerCard();
+        resetPersonalPlanReadyState();
+        resetInterviewReadyState();
+      });
+      document.getElementById("interviewRoundType").addEventListener("change", resetInterviewReadyState);
       document.getElementById("btnStartInterview").addEventListener("click", startMockInterview);
+
       document.getElementById("interviewForm").addEventListener("submit", async e => {
         e.preventDefault();
-        const ans = document.getElementById("interviewInput").value.trim(); if (!ans) return;
-        document.getElementById("interviewInput").value = "";
-        if (!state.interviewSession.active) startMockInterview();
+        const inputEl = document.getElementById("interviewInput");
+        const ans = inputEl.value.trim();
+        if (!ans) return;
         const sess = state.interviewSession;
-        sess.history.push({ role: "user", text: ans });
-        const words = ans.split(/\s+/).length;
-        const hasTech = /o\(|time|space|hash|stack|queue|bfs|dfs|dp|trade|edge|cache/.test(ans.toLowerCase());
-        const hasNum = /\d+%|\d+x|\d+ms|\d+/.test(ans);
-        const sc = Math.min(10, Math.round((words >= 20 ? 5 : 3) + (hasTech ? 3.5 : 1.5) + (hasNum ? 1.5 : 0.5)));
-        const sb = document.getElementById("interviewScoreBox");
-        sb.classList.remove("hidden");
-        sb.innerHTML = `<div class="font-extrabold">Score: ${sc}/10</div><div>${hasTech ? "+ Good technical/pattern framing." : "→ Add O(n) complexity or explicit trade-offs."}</div><div>${hasNum ? "+ Quantified detail included." : "→ Quantify impact with a number or metric."}</div>`;
-        // Adapt difficulty badge live
-        const diffBadge = document.getElementById("interviewDifficultyBadge");
-        if (diffBadge) {
-          if (sc >= 8) { diffBadge.textContent = "Stretch ↑"; diffBadge.className = "badge bg-emerald-100 text-emerald-800"; }
-          else if (sc >= 5.5) { diffBadge.textContent = "Core"; diffBadge.className = "badge bg-indigo-100 text-indigo-700"; }
-          else { diffBadge.textContent = "Guided ↓"; diffBadge.className = "badge bg-amber-100 text-amber-800"; }
-        }
+        if (sess.loading) return;
+        inputEl.value = "";
 
         const stu = getAiStudent();
-        let reply = null;
-        if (state.apiKey) {
-          try {
-            const convo = sess.history.slice(-6).map(m => `${m.role === "user" ? "Candidate" : "Interviewer"}: ${m.text}`).join("\n");
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: `You are a sharp university placement mock interviewer. Student profile: ${stu.name}, role=${stu.normRole}, DSA=${num(stu.dsa)}, problems=${num(stu.problems)}, projects=${num(stu.projects)}, backlogs=${num(stu.backlogs)}. Round focus=${sess.focus} ${sess.customTopic || ""}.\nRecent conversation:\n${convo}\nGive 1–2 crisp sentences of specific feedback (no fluff), then ask 1 fresh dynamic follow-up question tailored to their answer.` }] }] })
-            });
-            const data = await resp.json();
-            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-          } catch (err) {}
+        if (!stu) return;
+
+        // If user types straight into the chat before clicking Start, launch live session with their message
+        if (!sess.active) {
+          const mode = document.getElementById("interviewRoundType").value;
+          const customTopic = (document.getElementById("interviewCustomTopic")?.value || "").trim();
+          sess.focus = (mode === "custom" && customTopic)
+            ? "custom"
+            : mode === "auto"
+              ? (stu.primaryGap === "Communication" ? "hr" : stu.primaryGap === "Portfolio" ? "project" : "dsa")
+              : mode;
+          sess.customTopic = customTopic;
+          sess.active = true;
+          sess.history = [];
+          sess.turn = 0;
         }
-        if (!reply) {
-          const currentQ = sess.questions[sess.turn];
-          const smart = generateSmartCoachReply(ans, currentQ, sess.focus, stu);
-          // Update score box with real question-specific rubric score
-          sb.innerHTML = `<div class="font-extrabold">Turn Score: ${smart.score}/10</div><div class="mt-0.5 text-indigo-800">${smart.feedback.replace(/\*\*/g, "")}</div>`;
-          if (smart.isProbe && !sess.probedThisTurn) {
-            sess.probedThisTurn = true;
-            reply = `${smart.feedback}\n\nTry expanding on that in 1–2 sentences before we move on.`;
-          } else if (sess.turn + 1 < sess.maxTurns) {
-            sess.turn++;
-            sess.probedThisTurn = false;
-            reply = `${smart.feedback}\n\n**Next question (${sess.turn + 1}/${sess.maxTurns}):** ${sess.questions[sess.turn].text}`;
-          } else {
-            sess.active = false;
-            reply = `${smart.feedback}\n\n**Session complete!** Final turn score: **${smart.score}/10**. Hit **New Dynamic Session (No Repeats)** for a fresh set tailored to ${stu.name}.`;
-          }
-        } else {
-          if (sess.turn + 1 < sess.maxTurns) sess.turn++; else sess.active = false;
-        }
-        sess.history.push({ role: "ai", text: reply });
+
+        sess.history.push({ role: "user", text: ans });
+        sess.loading = true;
         renderChat();
+
+        const sb = document.getElementById("interviewScoreBox");
+        const diffBadge = document.getElementById("interviewDifficultyBadge");
+
+        try {
+          const messages = [
+            { role: "system", content: buildInterviewerSystemPrompt(stu, sess.focus, sess.customTopic) },
+            ...sess.history.slice(-12).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
+          ];
+          const rawReply = await callPuterAI(messages);
+          const scoreMatch = rawReply.match(/\[SCORE:\s*(\d+(?:\.\d+)?)\s*\/\s*10\]/i);
+          const cleanReply = rawReply.replace(/\[SCORE:\s*\d+(?:\.\d+)?\s*\/\s*10\]/gi, "").trim();
+
+          if (scoreMatch) {
+            const sc = Math.max(1, Math.min(10, Number(scoreMatch[1])));
+            sess.turn = (sess.turn || 0) + 1;
+            if (sb) {
+              sb.classList.remove("hidden");
+              sb.innerHTML = `<div class="font-extrabold">Turn Score: ${sc}/10</div><div class="mt-0.5 text-indigo-800">Scored live by Puter AI based on your answer.</div>`;
+            }
+            if (diffBadge) {
+              if (sc >= 8) { diffBadge.textContent = "Stretch ↑"; diffBadge.className = "badge bg-emerald-100 text-emerald-800"; }
+              else if (sc >= 5.5) { diffBadge.textContent = "Core"; diffBadge.className = "badge bg-indigo-100 text-indigo-700"; }
+              else { diffBadge.textContent = "Guided ↓"; diffBadge.className = "badge bg-amber-100 text-amber-800"; }
+            }
+          }
+          sess.history.push({ role: "ai", text: cleanReply });
+        } catch (err) {
+          sess.history.push({
+            role: "ai",
+            text: `**Could not reach Puter AI.** ${err.message}\n\nRetry sending your message once connected.`
+          });
+        } finally {
+          sess.loading = false;
+          renderChat();
+        }
       });
 
-      document.getElementById("btnLoadSampleAttempt").addEventListener("click", () => { document.getElementById("codeAttemptInput").value = CODE_PROBLEMS[document.getElementById("codeProblemSelect").value].sample; });
-      document.getElementById("btnAnalyzeCode").addEventListener("click", () => {
-        const key = document.getElementById("codeProblemSelect").value, p = CODE_PROBLEMS[key];
-        const lvl = Number(document.getElementById("codeHintLevel").value), code = document.getElementById("codeAttemptInput").value;
-        const sigs = [];
-        if (/for\s+.*:\s*[\s\S]*for\s+/.test(code) || /for\s*\([\s\S]*for\s*\(/.test(code)) sigs.push("Nested loops detected — likely O(n²). Can you use a hash map or sliding window?");
-        if (code.includes(".clear()")) sigs.push("Calling `.clear()` discards valid suffix characters — shrink from the left pointer instead.");
-        if (key === "valid_parens" && code.includes("count++")) sigs.push("A single counter loses bracket nesting order (`([)]` fails).");
-        if (!sigs.length) sigs.push("Good draft! Test empty inputs, duplicates & boundary values before submitting.");
-        let html = `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>Hints-Only Guardrail:</strong> Solution code intentionally withheld for <em>${p.title}</em>.</div>`;
-        html += sigs.map(s => `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">• ${s}</div>`).join("");
-        for (let i = 1; i <= lvl; i++) html += `<div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100"><div class="text-[10px] font-bold uppercase text-indigo-700">Hint Level ${i}</div>${p.hints[i]}</div>`;
-        document.getElementById("codeFeedbackOutput").innerHTML = html;
+      document.getElementById("btnAnalyzeCode").addEventListener("click", async () => {
+        const problem = (document.getElementById("codeProblemInput")?.value || "").trim() || "Coding Problem";
+        const lvl = document.getElementById("codeHintLevel").value;
+        const code = (document.getElementById("codeAttemptInput")?.value || "").trim();
+        const out = document.getElementById("codeFeedbackOutput");
+        if (!code) {
+          out.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">Paste your draft code or approach first so Puter AI can review it.</div>`;
+          return;
+        }
+        out.innerHTML = `<div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-800 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span> Analyzing your code with Puter AI (Hints-Only Guardrail active)...</div>`;
+        try {
+          const levelDesc = {
+            "1": "Level 1: Gentle concept nudge only",
+            "2": "Level 2: Name the right data structure/pattern and why the current approach falls short",
+            "3": "Level 3: Walk through edge cases and a dry-run hint without writing code"
+          }[lvl] || "Level 1";
+          const messages = [
+            { role: "system", content: "You are a strict hints-only coding coach. NEVER output complete solution code, fixed implementations, or full pseudocode that solves the problem. Identify real bugs/complexity issues in the student's draft and give progressive hints at the requested level." },
+            { role: "user", content: `Problem: ${problem}
+Requested Hint Level: ${levelDesc}
+Student's draft:
+\`\`\`
+${code}
+\`\`\`
+Give concise bullet-point bug signals and targeted hints only (no solution code).` }
+          ];
+          const reply = await callPuterAI(messages);
+          out.innerHTML = `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>Hints-Only Guardrail Active (Puter Live AI):</strong> Solution code withheld for <em>${esc(problem)}</em>.</div><div class="p-3.5 rounded-xl bg-white border border-slate-200 leading-relaxed">${fmtAiMarkdown(reply)}</div>`;
+        } catch (err) {
+          out.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><strong>Puter AI Error:</strong> ${esc(err.message)}</div>`;
+        }
       });
 
-      document.getElementById("studyHoursSlider").addEventListener("input", generatePersonalPlan);
+      document.getElementById("studyHoursSlider").addEventListener("input", () => {
+        document.getElementById("studyHoursLabel").textContent = `${document.getElementById("studyHoursSlider").value} hrs/day`;
+      });
       document.getElementById("btnGeneratePersonalPlan").addEventListener("click", generatePersonalPlan);
       document.getElementById("reportWeekSelect").addEventListener("change", renderLeadCopilot);
+      document.getElementById("btnGenerateAiReport").addEventListener("click", async () => {
+        const wk = document.getElementById("reportWeekSelect").value;
+        const { enriched, anomalies } = analyzeCohort();
+        const ready = enriched.filter(s => s.isReady).length;
+        const blockers = enriched.filter(s => num(s.backlogs) > 0 || num(s.attendance) < state.criteria.attendance).length;
+        const flagged = enriched.filter(s => s.tier >= 2).sort((a, b) => b.riskScore - a.riskScore).slice(0, 8);
+        const out = document.getElementById("weeklyReportOutput");
+        out.textContent = "Generating live executive report via Puter AI...";
+        try {
+          const prompt = `Write a crisp Week ${wk} placement-readiness executive report in plain Markdown for the HOD & Placement Dean.
+Cohort Stats: Total=${enriched.length}, Placement-Ready=${ready}, Needs Prep=${enriched.length - ready}, Eligibility Blockers=${blockers}, Data Anomalies=${anomalies.length}.
+Top At-Risk Students: ${flagged.map(s => `${s.name} (${s.id}, Gap: ${s.primaryGap}, DSA: ${num(s.dsa)}, Backlogs: ${num(s.backlogs)}, Att: ${num(s.attendance)}%)`).join("; ")}.
+Include: 1) Snapshot, 2) Key Risks & Eligibility Blockers, 3) Priority Escalations, 4) Recommended Actions for Week ${Number(wk) + 1}. Keep it sharp and actionable.`;
+          out.textContent = await callPuterAI(prompt);
+        } catch (err) {
+          out.textContent = `Could not generate live AI report: ${err.message}`;
+        }
+      });
       document.getElementById("btnCopyReport").addEventListener("click", () => copyText(document.getElementById("weeklyReportOutput").textContent));
       document.getElementById("btnDownloadReport").addEventListener("click", () => downloadFile(`weekly_report_w${document.getElementById("reportWeekSelect").value}.md`, document.getElementById("weeklyReportOutput").textContent, "text/markdown"));
-      document.getElementById("btnSaveApiKey").addEventListener("click", () => { state.apiKey = document.getElementById("geminiApiKeyInput").value.trim(); saveState(); document.getElementById("apiModal").classList.add("hidden"); populateAiDropdown(); showToast("API key saved.", "success"); });
-      document.getElementById("btnClearApiKey").addEventListener("click", () => { state.apiKey = ""; saveState(); document.getElementById("geminiApiKeyInput").value = ""; document.getElementById("apiModal").classList.add("hidden"); populateAiDropdown(); });
+      document.getElementById("btnSaveApiKey")?.addEventListener("click", () => { state.apiKey = document.getElementById("geminiApiKeyInput").value.trim(); saveState(); document.getElementById("apiModal").classList.add("hidden"); showToast("Saved.", "success"); });
+      document.getElementById("btnClearApiKey")?.addEventListener("click", () => { state.apiKey = ""; saveState(); document.getElementById("geminiApiKeyInput").value = ""; document.getElementById("apiModal").classList.add("hidden"); });
 
       // Progress check-in & Student preview
       document.getElementById("checkinStudentSelect").addEventListener("change", e => populateCheckin(e.target.value));
@@ -2027,11 +2046,12 @@ ${qs[0].text}`;
         s.problems = num(checkinProblems.value); s.projects = num(checkinProjects.value); s.backlogs = num(checkinBacklogs.value);
         saveState(); refreshAll(); showToast(`Updated ${s.name} — cohort recomputed!`, "success");
       });
-      document.getElementById("stuPreviewSelect").addEventListener("change", e => { state.stuPreviewId = e.target.value; state.activeAiStudentId = e.target.value; renderStudentPreview(); populateAiDropdown(); startMockInterview(); });
+      document.getElementById("stuPreviewSelect").addEventListener("change", e => { state.stuPreviewId = e.target.value; state.activeAiStudentId = e.target.value; renderStudentPreview(); populateAiDropdown(); resetInterviewReadyState(); resetPersonalPlanReadyState(); });
 
       applyPanelChrome();
       refreshAll();
-      startMockInterview();
+      resetInterviewReadyState();
+      resetPersonalPlanReadyState();
     }
 
     window.addEventListener("DOMContentLoaded", init);
